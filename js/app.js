@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const binaryGridContainer = document.getElementById("binaryGridContainer");
   const bitInspector = document.getElementById("bitInspector");
   const tutorStepsContainer = document.getElementById("tutorStepsContainer");
+  const possibleNetworksTitle = document.getElementById("possibleNetworksTitle");
+  const possibleNetworksMeta = document.getElementById("possibleNetworksMeta");
+  const possibleNetworksBody = document.getElementById("possibleNetworksBody");
 
   // Mode & Theme Controls
   const btnModeCalc = document.getElementById("btnModeCalc");
@@ -41,13 +44,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const optCidr = document.createElement("option");
       optCidr.value = cidr;
       optCidr.textContent = `/${cidr}`;
-      if (cidr === 24) optCidr.selected = true;
+      if (cidr === 28) optCidr.selected = true;
       cidrSelect.appendChild(optCidr);
 
       const optMask = document.createElement("option");
       optMask.value = cidr;
       optMask.textContent = maskStr;
-      if (cidr === 24) optMask.selected = true;
+      if (cidr === 28) optMask.selected = true;
       maskSelect.appendChild(optMask);
     }
   }
@@ -178,6 +181,29 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
+  function renderPossibleNetworks(data) {
+    const info = SubnetMath.getPossibleNetworks(data);
+    possibleNetworksTitle.innerHTML = `<i class="bi bi-list-ul me-2 text-primary"></i>All ${info.totalSubnets.toLocaleString()} of the Possible /${data.cidr} Networks for ${info.parentLabel}`;
+    possibleNetworksMeta.textContent = info.truncated
+      ? `Showing first ${info.subnets.length} of ${info.totalSubnets.toLocaleString()}`
+      : `${info.totalSubnets.toLocaleString()} subnet(s)`;
+
+    possibleNetworksBody.innerHTML = info.subnets
+      .map(
+        (row) => `
+        <tr class="${row.isCurrent ? "table-primary fw-bold" : ""}">
+          <td class="ps-3 text-secondary">${row.index}</td>
+          <td>
+            ${row.network}
+            ${row.isCurrent ? '<span class="badge bg-primary ms-2">Current</span>' : ""}
+          </td>
+          <td>${row.range}</td>
+          <td class="pe-3">${row.broadcast}</td>
+        </tr>`
+      )
+      .join("");
+  }
+
   function runCalculation() {
     const ipVal = ipInput.value.trim();
     if (!SubnetMath.isValidIp(ipVal)) {
@@ -192,6 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderSummary(result);
     renderBinaryGrid(result);
     renderTutorSteps(result);
+    renderPossibleNetworks(result);
   }
 
   // Event Listeners

@@ -42,7 +42,7 @@
           <div class="row g-3 align-items-end">
             <div class="col-md-4">
               <label for="ipInput" class="form-label fw-semibold">IPv4 Address</label>
-              <input type="text" class="form-control font-monospace" id="ipInput" value="192.168.10.45" placeholder="e.g. 192.168.1.1" />
+              <input type="text" class="form-control font-monospace" id="ipInput" value="192.168.1.99" placeholder="e.g. 192.168.1.99" />
               <div class="invalid-feedback" id="ipError">Please enter a valid IPv4 address (0–255 per octet).</div>
             </div>
             <div class="col-md-2">
@@ -110,6 +110,31 @@
         </div>
         <div class="card-body">
           <div class="row g-3" id="tutorStepsContainer"></div>
+        </div>
+      </div>
+
+      <!-- All Possible Networks Table (like Calculator.net) -->
+      <div class="card shadow-sm mt-4" id="possibleNetworksCard">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="fw-semibold" id="possibleNetworksTitle">
+            <i class="bi bi-list-ul me-2 text-primary"></i>All Possible Networks
+          </span>
+          <span class="badge text-bg-secondary" id="possibleNetworksMeta"></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive possible-networks-scroll">
+            <table class="table table-hover table-sm mb-0 align-middle font-monospace small">
+              <thead class="table-dark sticky-top">
+                <tr>
+                  <th class="ps-3">#</th>
+                  <th>Network Address</th>
+                  <th>Usable Host Range</th>
+                  <th class="pe-3">Broadcast Address</th>
+                </tr>
+              </thead>
+              <tbody id="possibleNetworksBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

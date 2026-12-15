@@ -70,3 +70,8 @@
 .step-card {
   border-left: 4px solid var(--bs-primary);
 }
+
+.possible-networks-scroll {
+  max-height: 420px;
+  overflow-y: auto;
+}

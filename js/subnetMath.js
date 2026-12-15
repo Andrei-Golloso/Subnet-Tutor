@@ -135,6 +135,77 @@ const SubnetMath = (() => {
       maskBinOctets: intToBinaryOctets(maskInt),
       netBinOctets: intToBinaryOctets(networkInt),
       bcastBinOctets: intToBinaryOctets(broadcastInt),
+      networkInt,
+    };
+  }
+
+  /**
+   * Generates all possible subnets within the parent boundary (just like Calculator.net).
+   * Uses the classful parent prefix (e.g., /24 for Class C, /16 for Class B, /8 for Class A),
+   * or the nearest enclosing 8-bit boundary if CIDR is shorter than the classful prefix.
+   */
+  function getPossibleNetworks(data) {
+    const ipInt = ipToInt(data.ip);
+    const cidr = data.cidr;
+
+    // Determine parent prefix matching Calculator.net behavior
+    let parentPrefix = data.classInfo.defaultPrefix;
+    if (cidr < parentPrefix) {
+      parentPrefix = Math.floor((cidr - 1) / 8) * 8;
+    }
+
+    const subnetBits = cidr - parentPrefix;
+    const totalSubnets = Math.pow(2, subnetBits);
+    const parentMaskInt = cidrToMaskInt(parentPrefix);
+    const baseNetworkInt = (ipInt & parentMaskInt) >>> 0;
+    const blockSize = Math.pow(2, 32 - cidr);
+
+    // Format parent label (e.g., 192.168.1.* for /24, 172.16.*.* for /16)
+    const baseOctets = intToIp(baseNetworkInt).split(".");
+    let parentLabel = `${baseOctets[0]}.${baseOctets[1]}.${baseOctets[2]}.*`;
+    if (parentPrefix <= 8) {
+      parentLabel = `${baseOctets[0]}.*.*.*`;
+    } else if (parentPrefix <= 16) {
+      parentLabel = `${baseOctets[0]}.${baseOctets[1]}.*.*`;
+    } else if (parentPrefix === 24) {
+      parentLabel = `${baseOctets[0]}.${baseOctets[1]}.${baseOctets[2]}.*`;
+    } else {
+      parentLabel = `${intToIp(baseNetworkInt)}/${parentPrefix}`;
+    }
+
+    // Cap rendered rows at 512 to keep the browser snappy on huge /8 -> /24 splits
+    const maxRows = 512;
+    const renderCount = Math.min(totalSubnets, maxRows);
+    const subnets = [];
+
+    for (let i = 0; i < renderCount; i++) {
+      const netInt = (baseNetworkInt + i * blockSize) >>> 0;
+      const bcastInt = (netInt + blockSize - 1) >>> 0;
+
+      let rangeStr = "";
+      if (cidr === 32) {
+        rangeStr = intToIp(netInt);
+      } else if (cidr === 31) {
+        rangeStr = `${intToIp(netInt)} - ${intToIp(bcastInt)}`;
+      } else {
+        rangeStr = `${intToIp((netInt + 1) >>> 0)} - ${intToIp((bcastInt - 1) >>> 0)}`;
+      }
+
+      subnets.push({
+        index: i + 1,
+        network: intToIp(netInt),
+        range: rangeStr,
+        broadcast: intToIp(bcastInt),
+        isCurrent: netInt === data.networkInt,
+      });
+    }
+
+    return {
+      parentLabel,
+      parentPrefix,
+      totalSubnets,
+      truncated: totalSubnets > maxRows,
+      subnets,
     };
   }
 
@@ -144,5 +215,6 @@ const SubnetMath = (() => {
     intToIp,
     cidrToMaskInt,
     calculate,
+    getPossibleNetworks,
   };
 })();
