@@ -1,0 +1,72 @@
+/* Color-coded bit badges */
+.bit-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+  margin: 1px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+}
+
+.bit-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Network Bits (Default Classful Prefix) */
+.bit-net,
+.bit-legend-net {
+  background-color: rgba(13, 110, 253, 0.2);
+  color: #6ea8fe;
+  border: 1px solid rgba(13, 110, 253, 0.45);
+}
+
+/* Borrowed / Subnet Bits */
+.bit-sub,
+.bit-legend-sub {
+  background-color: rgba(111, 66, 193, 0.22);
+  color: #c29ffa;
+  border: 1px solid rgba(111, 66, 193, 0.5);
+}
+
+/* Host Bits */
+.bit-host,
+.bit-legend-host {
+  background-color: rgba(25, 135, 84, 0.2);
+  color: #75b798;
+  border: 1px solid rgba(25, 135, 84, 0.45);
+}
+
+/* Light mode adjustments for contrast */
+[data-bs-theme="light"] .bit-net,
+[data-bs-theme="light"] .bit-legend-net {
+  color: #084298;
+}
+
+[data-bs-theme="light"] .bit-sub,
+[data-bs-theme="light"] .bit-legend-sub {
+  color: #432874;
+}
+
+[data-bs-theme="light"] .bit-host,
+[data-bs-theme="light"] .bit-legend-host {
+  color: #0f5132;
+}
+
+.octet-group {
+  display: inline-flex;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background-color: rgba(128, 128, 128, 0.08);
+}
+
+.step-card {
+  border-left: 4px solid var(--bs-primary);
+}

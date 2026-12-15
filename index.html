@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subnet-Tutor — Interactive IPv4 Subnet Calculator & Binary Walkthrough</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-diagram-3-fill text-primary"></i>
+        <span>Subnet-Tutor</span>
+        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle fw-normal small">IPv4</span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <div class="btn-group" role="group" aria-label="Mode switcher">
+          <button type="button" class="btn btn-primary btn-sm active" id="btnModeCalc">
+            <i class="bi bi-calculator me-1"></i>Calculator & Tutor
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="btnModeQuiz">
+            <i class="bi bi-patch-question me-1"></i>Practice Quiz
+          </button>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" id="btnThemeToggle" title="Toggle Dark/Light Mode">
+          <i class="bi bi-sun-fill" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- ==================== CALCULATOR & TUTOR VIEW ==================== -->
+    <section id="calculatorView">
+      <!-- Input Control Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="ipInput" class="form-label fw-semibold">IPv4 Address</label>
+              <input type="text" class="form-control font-monospace" id="ipInput" value="192.168.10.45" placeholder="e.g. 192.168.1.1" />
+              <div class="invalid-feedback" id="ipError">Please enter a valid IPv4 address (0–255 per octet).</div>
+            </div>
+            <div class="col-md-2">
+              <label for="cidrSelect" class="form-label fw-semibold">CIDR Prefix</label>
+              <select class="form-select font-monospace" id="cidrSelect"></select>
+            </div>
+            <div class="col-md-3">
+              <label for="maskSelect" class="form-label fw-semibold">Subnet Mask</label>
+              <select class="form-select font-monospace" id="maskSelect"></select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button class="btn btn-primary w-100" id="btnCalculate">
+                <i class="bi bi-cpu me-1"></i>Calculate
+              </button>
+              <button class="btn btn-outline-secondary" id="btnRandom" title="Load Random Example">
+                <i class="bi bi-shuffle"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Left Column: Results Summary -->
+        <div class="col-lg-5">
+          <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span class="fw-semibold"><i class="bi bi-table me-2 text-primary"></i>Subnet Summary</span>
+              <span class="badge text-bg-secondary" id="ipClassBadge">Class C • Private</span>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0 align-middle">
+                <tbody id="summaryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 32-Bit Binary Visualizer -->
+        <div class="col-lg-7">
+          <div class="card shadow-sm h-100">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span class="fw-semibold"><i class="bi bi-0-square me-2 text-primary"></i>32-Bit Binary Alignment</span>
+              <div class="d-flex gap-2 small">
+                <span class="badge bit-legend-net">Network Bits</span>
+                <span class="badge bit-legend-sub">Borrowed Bits</span>
+                <span class="badge bit-legend-host">Host Bits</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="binaryGridContainer" class="table-responsive"></div>
+              <div class="alert alert-secondary mt-3 mb-0 py-2 px-3 small d-flex align-items-center gap-2" id="bitInspector">
+                <i class="bi bi-cursor-fill text-primary"></i>
+                <span>Hover or click any bit above to inspect its decimal weight and bitwise <code>AND</code> operation.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Binary Tutor -->
+      <div class="card shadow-sm mt-4">
+        <div class="card-header">
+          <span class="fw-semibold"><i class="bi bi-mortarboard-fill me-2 text-primary"></i>Step-by-Step Binary Walkthrough</span>
+        </div>
+        <div class="card-body">
+          <div class="row g-3" id="tutorStepsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE QUIZ VIEW ==================== -->
+    <section id="quizView" class="d-none">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold"><i class="bi bi-patch-question-fill me-2 text-primary"></i>Subnetting Practice Lab</span>
+          <span class="badge text-bg-primary" id="quizScoreBadge">Score: 0 / 0</span>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <div class="small text-uppercase fw-semibold opacity-75">Target IPv4 / CIDR</div>
+              <div class="fs-4 fw-bold font-monospace" id="quizPromptIp">172.16.45.130 /26</div>
+            </div>
+            <button class="btn btn-outline-primary btn-sm" id="btnNewQuestion">
+              <i class="bi bi-arrow-clockwise me-1"></i>New Problem
+            </button>
+          </div>
+
+          <form id="quizForm" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="ansNetwork">Network ID</label>
+              <input type="text" class="form-control font-monospace" id="ansNetwork" placeholder="e.g. 172.16.45.128" required />
+              <div class="form-text" id="hintNetwork"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="ansBroadcast">Broadcast Address</label>
+              <input type="text" class="form-control font-monospace" id="ansBroadcast" placeholder="e.g. 172.16.45.191" required />
+              <div class="form-text" id="hintBroadcast"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="ansFirstHost">First Usable Host</label>
+              <input type="text" class="form-control font-monospace" id="ansFirstHost" placeholder="e.g. 172.16.45.129" required />
+              <div class="form-text" id="hintFirstHost"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="ansLastHost">Last Usable Host</label>
+              <input type="text" class="form-control font-monospace" id="ansLastHost" placeholder="e.g. 172.16.45.190" required />
+              <div class="form-text" id="hintLastHost"></div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 mt-3">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-check2-circle me-1"></i>Check Answers
+              </button>
+              <button type="button" class="btn btn-outline-info d-none" id="btnInspectInTutor">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open in Calculator & Tutor
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/subnetMath.js"></script>
+  <script src="js/tutorEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
