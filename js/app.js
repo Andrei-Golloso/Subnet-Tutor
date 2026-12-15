@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   // DOM Elements
+  const brandHomeLink = document.getElementById("brandHomeLink");
   const ipInput = document.getElementById("ipInput");
   const cidrSelect = document.getElementById("cidrSelect");
   const maskSelect = document.getElementById("maskSelect");
@@ -15,13 +16,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const possibleNetworksMeta = document.getElementById("possibleNetworksMeta");
   const possibleNetworksBody = document.getElementById("possibleNetworksBody");
 
+  // Interactive Concept Callout
+  const conceptCallout = document.getElementById("conceptCallout");
+  const conceptTitle = document.getElementById("conceptTitle");
+  const conceptCategory = document.getElementById("conceptCategory");
+  const conceptDesc = document.getElementById("conceptDesc");
+  const conceptExample = document.getElementById("conceptExample");
+  const btnCloseCallout = document.getElementById("btnCloseCallout");
+
   // Mode & Theme Controls
   const btnModeCalc = document.getElementById("btnModeCalc");
   const btnModeQuiz = document.getElementById("btnModeQuiz");
+  const btnModeGuide = document.getElementById("btnModeGuide");
   const calculatorView = document.getElementById("calculatorView");
   const quizView = document.getElementById("quizView");
+  const guideView = document.getElementById("guideView");
   const btnThemeToggle = document.getElementById("btnThemeToggle");
   const themeIcon = document.getElementById("themeIcon");
+
+  // Glossary Elements
+  const glossarySearch = document.getElementById("glossarySearch");
+  const glossaryCardsContainer = document.getElementById("glossaryCardsContainer");
 
   // Quiz Elements
   const quizPromptIp = document.getElementById("quizPromptIp");
@@ -30,11 +45,49 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizForm = document.getElementById("quizForm");
   const btnInspectInTutor = document.getElementById("btnInspectInTutor");
 
+  let currentCalcData = null;
+
   let quizState = {
     currentSolution: null,
     correctCount: 0,
     attemptCount: 0,
   };
+
+  const defaultInspectorHTML = `
+    <i class="bi bi-cursor-fill text-primary"></i>
+    <span>Hover over any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>`;
+
+  // Show interactive term explanation banner
+  function showConceptExplanation(termKey) {
+    const concept = ConceptsData.getByKey(termKey);
+    if (!concept) return;
+
+    conceptTitle.textContent = concept.title;
+    conceptCategory.textContent = concept.category;
+    conceptDesc.textContent = concept.shortDesc;
+    conceptExample.innerHTML = currentCalcData
+      ? `<span class="text-primary fw-semibold">Live Example:</span> ${concept.liveExample(currentCalcData)}`
+      : `<span class="text-primary fw-semibold">Example:</span> ${concept.staticExample}`;
+
+    conceptCallout.classList.remove("d-none");
+    conceptCallout.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function bindTermHelpButtons(root = document) {
+    root.querySelectorAll(".term-help-btn").forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "true";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showConceptExplanation(btn.dataset.term);
+      });
+    });
+  }
+
+  btnCloseCallout.addEventListener("click", () => {
+    conceptCallout.classList.add("d-none");
+  });
 
   // Populate CIDR (/1 to /32) and Subnet Mask dropdowns
   function initDropdowns() {
@@ -56,26 +109,36 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderSummary(data) {
-    ipClassBadge.textContent = `${data.classInfo.ipClass} • ${data.classInfo.scope}`;
+    ipClassBadge.innerHTML = `<span>${data.classInfo.ipClass} • ${data.classInfo.scope}</span><i class="bi bi-question-circle-fill ms-1 text-primary"></i>`;
 
     const rows = [
-      ["Network Address", `${data.network}/${data.cidr}`],
-      ["Usable Host Range", `${data.firstHost} — ${data.lastHost}`],
-      ["Broadcast Address", data.broadcast],
-      ["Subnet Mask", data.mask],
-      ["Wildcard Mask", data.wildcard],
+      ["Network Address", `${data.network}/${data.cidr}`, "networkAddress"],
+      ["Usable Host Range", `${data.firstHost} — ${data.lastHost}`, "usableRange"],
+      ["Broadcast Address", data.broadcast, "broadcastAddress"],
+      ["Subnet Mask", data.mask, "subnetMask"],
+      ["Wildcard Mask", data.wildcard, "wildcardMask"],
       [
         "Usable / Total Hosts",
         `${data.usableHosts.toLocaleString()} / ${data.totalAddresses.toLocaleString()}`,
+        "usableTotalHosts",
       ],
-      ["Network / Host Bits", `${data.cidr} network bits • ${data.hostBits} host bits`],
+      [
+        "Network / Host Bits",
+        `${data.cidr} network bits • ${data.hostBits} host bits`,
+        "networkHostBits",
+      ],
     ];
 
     summaryTableBody.innerHTML = rows
       .map(
-        ([label, value]) => `
+        ([label, value, termKey]) => `
         <tr>
-          <td class="text-secondary small fw-semibold ps-3">${label}</td>
+          <td class="text-secondary small fw-semibold ps-3">
+            <span>${label}</span>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="${termKey}" title="Explain ${label}">
+              <i class="bi bi-question-circle"></i>
+            </button>
+          </td>
           <td class="font-monospace fw-semibold text-end pe-3">
             <span>${value}</span>
             <button class="btn btn-link btn-sm text-secondary p-0 ms-2 copy-btn" data-copy="${value}" title="Copy">
@@ -85,6 +148,8 @@ document.addEventListener("DOMContentLoaded", () => {
         </tr>`
       )
       .join("");
+
+    bindTermHelpButtons(summaryTableBody);
 
     document.querySelectorAll(".copy-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -99,8 +164,31 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderBinaryGrid(data) {
     const bitWeights = [128, 64, 32, 16, 8, 4, 2, 1];
 
-    function buildRow(label, octets) {
-      let html = `<tr><td class="fw-semibold small text-nowrap pe-2">${label}</td><td><div class="d-flex flex-wrap gap-2">`;
+    function buildWeightHeaderRow() {
+      let html = `<tr><td class="fw-semibold small text-secondary text-nowrap pe-2">
+        Place Value
+        <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="placeValue" title="Explain Place Values">
+          <i class="bi bi-question-circle"></i>
+        </button>
+      </td><td><div class="octet-grid-2x2">`;
+      for (let col = 0; col < 2; col++) {
+        html += `<div class="octet-weight-group">`;
+        for (let b = 0; b < 8; b++) {
+          html += `<span class="bit-weight-box">${bitWeights[b]}</span>`;
+        }
+        html += `</div>`;
+      }
+      html += `</div></td></tr>`;
+      return html;
+    }
+
+    function buildRow(label, octets, termKey) {
+      let html = `<tr><td class="fw-semibold small text-nowrap pe-2">
+        ${label}
+        <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="${termKey}" title="Explain ${label}">
+          <i class="bi bi-question-circle"></i>
+        </button>
+      </td><td><div class="octet-grid-2x2">`;
 
       octets.forEach((octetStr, octetIdx) => {
         html += `<div class="octet-group">`;
@@ -141,24 +229,43 @@ document.addEventListener("DOMContentLoaded", () => {
     binaryGridContainer.innerHTML = `
       <table class="table table-borderless align-middle mb-0">
         <tbody>
-          ${buildRow("IPv4 Address", data.ipBinOctets)}
-          ${buildRow("Subnet Mask", data.maskBinOctets)}
-          ${buildRow("Network ID (AND)", data.netBinOctets)}
+          ${buildWeightHeaderRow()}
+          ${buildRow("IPv4 Address", data.ipBinOctets, "ipv4")}
+          ${buildRow("Subnet Mask", data.maskBinOctets, "subnetMask")}
+          ${buildRow("Network ID (AND)", data.netBinOctets, "bitwiseAnd")}
         </tbody>
       </table>`;
 
+    bindTermHelpButtons(binaryGridContainer);
+
+    const clearGlow = () => {
+      binaryGridContainer
+        .querySelectorAll(".bit-box.bit-active")
+        .forEach((b) => b.classList.remove("bit-active"));
+      bitInspector.innerHTML = defaultInspectorHTML;
+    };
+
     binaryGridContainer.querySelectorAll(".bit-box").forEach((el) => {
       const inspect = () => {
+        binaryGridContainer
+          .querySelectorAll(".bit-box.bit-active")
+          .forEach((b) => b.classList.remove("bit-active"));
+
+        const pos = el.dataset.bitPos;
+        binaryGridContainer
+          .querySelectorAll(`.bit-box[data-bit-pos="${pos}"]`)
+          .forEach((b) => b.classList.add("bit-active"));
+
         bitInspector.innerHTML = `
           <i class="bi bi-info-circle-fill text-primary"></i>
           <span>
-            <strong>Bit #${el.dataset.bitPos}</strong> (Octet ${el.dataset.octet}, Weight <code>${el.dataset.weight}</code>) •
+            <strong>Bit #${el.dataset.bitPos}</strong> (Octet ${el.dataset.octet}, Place Value <code>${el.dataset.weight}</code>) •
             <span class="fw-semibold">${el.dataset.role}</span> •
             Bitwise Op: <code>${el.dataset.op}</code>
           </span>`;
       };
       el.addEventListener("mouseenter", inspect);
-      el.addEventListener("click", inspect);
+      el.addEventListener("mouseleave", clearGlow);
     });
   }
 
@@ -168,13 +275,11 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(
         (s) => `
         <div class="col-12">
-          <div class="card step-card bg-body-tertiary border-0">
-            <div class="card-body py-3">
-              <h6 class="fw-bold mb-1">
-                <span class="badge text-bg-primary me-2">Step ${s.step}</span>${s.title}
-              </h6>
-              <div class="small text-body-secondary">${s.body}</div>
-            </div>
+          <div class="step-card p-3">
+            <h6 class="fw-bold mb-1">
+              <span class="badge text-bg-primary me-2">Step ${s.step}</span>${s.title}
+            </h6>
+            <div class="small text-body-secondary">${s.body}</div>
           </div>
         </div>`
       )
@@ -191,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
     possibleNetworksBody.innerHTML = info.subnets
       .map(
         (row) => `
-        <tr class="${row.isCurrent ? "table-primary fw-bold" : ""}">
+        <tr class="network-row-clickable ${row.isCurrent ? "table-primary fw-bold" : ""}" data-network="${row.network}" title="Click to load ${row.network}/${data.cidr}">
           <td class="ps-3 text-secondary">${row.index}</td>
           <td>
             ${row.network}
@@ -200,6 +305,52 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${row.range}</td>
           <td class="pe-3">${row.broadcast}</td>
         </tr>`
+      )
+      .join("");
+
+    possibleNetworksBody.querySelectorAll(".network-row-clickable").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        ipInput.value = tr.dataset.network;
+        runCalculation();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  function renderGlossary(filterText = "") {
+    const query = filterText.trim().toLowerCase();
+    const items = ConceptsData.getAll().filter(
+      (c) =>
+        !query ||
+        c.title.toLowerCase().includes(query) ||
+        c.category.toLowerCase().includes(query) ||
+        c.shortDesc.toLowerCase().includes(query)
+    );
+
+    if (items.length === 0) {
+      glossaryCardsContainer.innerHTML = `<div class="col-12 text-center text-secondary py-4">No matching subnetting concepts found for "<strong>${filterText}</strong>".</div>`;
+      return;
+    }
+
+    glossaryCardsContainer.innerHTML = items
+      .map(
+        (c) => `
+        <div class="col-md-6">
+          <div class="glossary-card h-100 p-3 shadow-sm d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h6 class="fw-bold mb-0">${c.title}</h6>
+                <span class="badge rounded-pill class-scope-badge">${c.category}</span>
+              </div>
+              <p class="small text-body-secondary mb-3">${c.shortDesc}</p>
+            </div>
+            <div class="p-2 px-3 rounded concept-example-box font-monospace small">
+              <span class="text-primary fw-semibold">Example:</span> ${
+                currentCalcData ? c.liveExample(currentCalcData) : c.staticExample
+              }
+            </div>
+          </div>
+        </div>`
       )
       .join("");
   }
@@ -214,11 +365,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const cidr = parseInt(cidrSelect.value, 10);
     const result = SubnetMath.calculate(ipVal, cidr);
+    currentCalcData = result;
 
     renderSummary(result);
     renderBinaryGrid(result);
     renderTutorSteps(result);
     renderPossibleNetworks(result);
+    renderGlossary(glossarySearch.value);
   }
 
   // Event Listeners
@@ -253,6 +406,10 @@ document.addEventListener("DOMContentLoaded", () => {
     runCalculation();
   });
 
+  glossarySearch.addEventListener("input", () => {
+    renderGlossary(glossarySearch.value);
+  });
+
   // Theme Toggle
   btnThemeToggle.addEventListener("click", () => {
     const html = document.documentElement;
@@ -262,19 +419,29 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Mode Switching
-  btnModeCalc.addEventListener("click", () => {
-    calculatorView.classList.remove("d-none");
-    quizView.classList.add("d-none");
-    btnModeCalc.classList.replace("btn-outline-primary", "btn-primary");
-    btnModeQuiz.classList.replace("btn-primary", "btn-outline-primary");
+  function setActiveTab(activeBtn, activeSection) {
+    [btnModeCalc, btnModeQuiz, btnModeGuide].forEach((btn) => btn.classList.remove("active"));
+    [calculatorView, quizView, guideView].forEach((sec) => sec.classList.add("d-none"));
+
+    activeBtn.classList.add("active");
+    activeSection.classList.remove("d-none");
+  }
+
+  brandHomeLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    setActiveTab(btnModeCalc, calculatorView);
   });
 
+  btnModeCalc.addEventListener("click", () => setActiveTab(btnModeCalc, calculatorView));
+
   btnModeQuiz.addEventListener("click", () => {
-    calculatorView.classList.add("d-none");
-    quizView.classList.remove("d-none");
-    btnModeQuiz.classList.replace("btn-outline-primary", "btn-primary");
-    btnModeCalc.classList.replace("btn-primary", "btn-outline-primary");
+    setActiveTab(btnModeQuiz, quizView);
     if (!quizState.currentSolution) generateQuizQuestion();
+  });
+
+  btnModeGuide.addEventListener("click", () => {
+    setActiveTab(btnModeGuide, guideView);
+    renderGlossary(glossarySearch.value);
   });
 
   // Practice Quiz Logic
@@ -287,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const base = prefixes[Math.floor(Math.random() * prefixes.length)];
     const lastOctet = 1 + Math.floor(Math.random() * 253);
     const ip = `${base[0]}.${base[1]}.${base[2]}.${lastOctet}`;
-    const cidr = 24 + Math.floor(Math.random() * 7); // /24 to /30 for clean practice
+    const cidr = 24 + Math.floor(Math.random() * 7);
 
     quizState.currentSolution = SubnetMath.calculate(ip, cidr);
     quizPromptIp.textContent = `${ip} /${cidr}`;
@@ -365,11 +532,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ipInput.value = sol.ip;
     cidrSelect.value = sol.cidr;
     maskSelect.value = sol.cidr;
-    btnModeCalc.click();
+    setActiveTab(btnModeCalc, calculatorView);
     runCalculation();
   });
 
   // Initial Boot
+  bindTermHelpButtons();
   initDropdowns();
   runCalculation();
 });

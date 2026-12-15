@@ -1,5 +1,231 @@
-/* Color-coded bit badges */
+/* ==================== THEME TOKENS (DARK & LIGHT) ==================== */
+[data-bs-theme="dark"] {
+  --st-bg: #090d16;
+  --st-surface: #0f172a;
+  --st-surface-alt: #162033;
+  --st-border: #1e293b;
+  --st-text-muted: #94a3b8;
+  --st-nav-pill-bg: #1e293b;
+  --st-nav-text: #cbd5e1;
+  --st-callout-bg: rgba(14, 165, 233, 0.1);
+  --st-callout-border: rgba(56, 189, 248, 0.35);
+  --st-callout-example-bg: #090d16;
+}
+
+[data-bs-theme="light"] {
+  --st-bg: #f1f5f9;
+  --st-surface: #ffffff;
+  --st-surface-alt: #f8fafc;
+  --st-border: #e2e8f0;
+  --st-text-muted: #64748b;
+  --st-nav-pill-bg: #e2e8f0;
+  --st-nav-text: #475569;
+  --st-callout-bg: #f0f9ff;
+  --st-callout-border: #bae6fd;
+  --st-callout-example-bg: #ffffff;
+}
+
+body {
+  background-color: var(--st-bg);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ==================== SLEEK SEGMENTED NAVBAR ==================== */
+.custom-navbar {
+  background-color: var(--st-surface);
+  border-color: var(--st-border) !important;
+}
+
+.ipv4-pill {
+  background-color: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  font-size: 0.72rem;
+}
+
+.nav-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--st-nav-pill-bg);
+  border: 1px solid var(--st-border);
+}
+
+.nav-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--st-nav-text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.nav-seg-btn:hover {
+  color: var(--bs-body-color);
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.nav-seg-btn.active {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--st-nav-pill-bg);
+  border: 1px solid var(--st-border);
+  color: var(--st-nav-text);
+  transition: all 0.16s ease;
+}
+
+.theme-toggle-btn:hover {
+  color: var(--bs-body-color);
+  border-color: #3b82f6;
+}
+
+[data-bs-theme="dark"] .theme-toggle-btn #themeIcon {
+  color: #fbbf24;
+}
+
+/* ==================== CARDS & INPUTS ==================== */
+.custom-card {
+  background-color: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.custom-card-header {
+  background-color: var(--st-surface-alt);
+  border-bottom: 1px solid var(--st-border);
+  padding: 0.7rem 1rem;
+}
+
+.custom-card-footer {
+  background-color: var(--st-surface-alt);
+  border-top: 1px solid var(--st-border);
+  color: var(--st-text-muted);
+}
+
+.custom-input {
+  background-color: var(--st-bg);
+  border-color: var(--st-border);
+}
+
+.custom-input:focus {
+  background-color: var(--st-bg);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.custom-icon-btn {
+  border-color: var(--st-border);
+  background-color: var(--st-surface-alt);
+}
+
+.class-scope-badge {
+  background-color: var(--st-nav-pill-bg);
+  color: var(--bs-body-color);
+  border: 1px solid var(--st-border) !important;
+  font-weight: 500;
+  padding: 0.35em 0.7em;
+}
+
+.what-is-table-btn {
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.08);
+  font-size: 0.76rem;
+}
+
+.what-is-table-btn:hover {
+  background-color: rgba(59, 130, 246, 0.16);
+  color: #3b82f6;
+}
+
+/* ==================== CONCEPT EXPLAINER CALLOUT ==================== */
+.concept-callout {
+  background-color: var(--st-callout-bg);
+  border: 1px solid var(--st-callout-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}
+
+.concept-callout-icon {
+  color: #0ea5e9;
+}
+
+.concept-category-badge {
+  background-color: rgba(14, 165, 233, 0.18);
+  color: #0284c7;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+[data-bs-theme="dark"] .concept-category-badge {
+  color: #38bdf8;
+}
+
+.concept-desc-text {
+  color: var(--bs-body-color);
+  opacity: 0.9;
+}
+
+.concept-example-box {
+  background-color: var(--st-callout-example-bg);
+  border: 1px solid var(--st-border);
+}
+
+/* Remove border/focus outline on the X close button */
+.concept-close-btn,
+.concept-close-btn:focus,
+.concept-close-btn:active {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* ==================== SUMMARY & TABLES ==================== */
+.custom-summary-table td {
+  border-color: var(--st-border);
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.custom-table-head th {
+  background-color: var(--st-surface-alt) !important;
+  color: var(--st-text-muted) !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  font-weight: 600;
+}
+
+.custom-networks-table td {
+  border-color: var(--st-border);
+}
+
+.quiz-prompt-box {
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+/* ==================== 32-BIT BINARY VISUALIZER ==================== */
 .bit-box {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7,71 +233,154 @@
   height: 28px;
   font-family: var(--bs-font-monospace);
   font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 4px;
+  font-weight: 700;
+  border-radius: 5px;
   margin: 1px;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   user-select: none;
 }
 
-.bit-box:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+.bit-weight-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 18px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--st-text-muted);
+  margin: 1px;
+  user-select: none;
+}
+
+/* Glowing ring ONLY while hovered */
+.bit-box:hover,
+.bit-box.bit-active {
+  transform: scale(1.12);
+  z-index: 3;
 }
 
 /* Network Bits (Default Classful Prefix) */
 .bit-net,
 .bit-legend-net {
-  background-color: rgba(13, 110, 253, 0.2);
-  color: #6ea8fe;
-  border: 1px solid rgba(13, 110, 253, 0.45);
+  background-color: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.42);
+}
+
+.bit-net:hover,
+.bit-net.bit-active {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.8), 0 0 14px rgba(59, 130, 246, 0.75);
 }
 
 /* Borrowed / Subnet Bits */
 .bit-sub,
 .bit-legend-sub {
-  background-color: rgba(111, 66, 193, 0.22);
-  color: #c29ffa;
-  border: 1px solid rgba(111, 66, 193, 0.5);
+  background-color: rgba(168, 85, 247, 0.2);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.bit-sub:hover,
+.bit-sub.bit-active {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.8), 0 0 14px rgba(168, 85, 247, 0.75);
 }
 
 /* Host Bits */
 .bit-host,
 .bit-legend-host {
-  background-color: rgba(25, 135, 84, 0.2);
-  color: #75b798;
-  border: 1px solid rgba(25, 135, 84, 0.45);
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.42);
+}
+
+.bit-host:hover,
+.bit-host.bit-active {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.8), 0 0 14px rgba(16, 185, 129, 0.75);
 }
 
 /* Light mode adjustments for contrast */
 [data-bs-theme="light"] .bit-net,
 [data-bs-theme="light"] .bit-legend-net {
-  color: #084298;
+  color: #1d4ed8;
 }
 
 [data-bs-theme="light"] .bit-sub,
 [data-bs-theme="light"] .bit-legend-sub {
-  color: #432874;
+  color: #6b21a8;
 }
 
 [data-bs-theme="light"] .bit-host,
 [data-bs-theme="light"] .bit-legend-host {
-  color: #0f5132;
+  color: #047857;
+}
+
+/* 2x2 Octet Grid so all 32 bits fit cleanly without horizontal scrolling */
+.octet-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 12px;
+}
+
+@media (max-width: 575.98px) {
+  .octet-grid-2x2 {
+    grid-template-columns: max-content;
+  }
 }
 
 .octet-group {
   display: inline-flex;
   padding: 2px 4px;
   border-radius: 6px;
-  background-color: rgba(128, 128, 128, 0.08);
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.octet-weight-group {
+  display: inline-flex;
+  padding: 0 4px;
+}
+
+.bit-inspector-bar {
+  background-color: var(--st-surface-alt);
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
+  color: var(--bs-body-color);
 }
 
 .step-card {
-  border-left: 4px solid var(--bs-primary);
+  background-color: var(--st-surface-alt);
+  border: 1px solid var(--st-border);
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+}
+
+.glossary-card {
+  background-color: var(--st-surface-alt);
+  border: 1px solid var(--st-border);
+  border-top: 3px solid #3b82f6;
+  border-radius: 10px;
 }
 
 .possible-networks-scroll {
   max-height: 420px;
   overflow-y: auto;
+}
+
+.network-row-clickable {
+  cursor: pointer;
+}
+
+.term-help-btn {
+  color: #3b82f6 !important;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.term-help-btn:hover {
+  opacity: 0.8;
 }

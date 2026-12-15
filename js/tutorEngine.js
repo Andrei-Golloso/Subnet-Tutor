@@ -16,7 +16,7 @@ const TutorEngine = (() => {
         step: 1,
         title: "Convert IP Address & Subnet Mask to 32-Bit Binary",
         body: `Write each decimal octet as an 8-bit binary number using bit weights (128, 64, 32, 16, 8, 4, 2, 1).
-          <div class="mt-2 p-2 rounded bg-body-tertiary font-monospace small">
+          <div class="mt-2 p-2 rounded concept-example-box font-monospace small">
             <div><strong>IP (${data.ip}):</strong> ${data.ipBinOctets.join(".")}</div>
             <div><strong>Mask (/${data.cidr}):</strong> ${data.maskBinOctets.join(".")}</div>
           </div>`,
@@ -30,7 +30,7 @@ const TutorEngine = (() => {
         step: 3,
         title: "Find the Network ID Using Bitwise AND",
         body: `Compare each IP bit with its Subnet Mask bit vertically. Only <code>1 AND 1 = 1</code>; everything else becomes <code>0</code> (which clears all host bits to zero).
-          <div class="mt-2 p-2 rounded bg-body-tertiary font-monospace small">
+          <div class="mt-2 p-2 rounded concept-example-box font-monospace small">
             <div><strong>Binary Network ID:</strong> ${data.netBinOctets.join(".")}</div>
             <div><strong>Decimal Network ID:</strong> <span class="text-primary fw-bold">${data.network}</span> (${netOctets.join(" . ")})</div>
           </div>`,
@@ -39,7 +39,7 @@ const TutorEngine = (() => {
         step: 4,
         title: "Find the Broadcast Address (Set All Host Bits to 1)",
         body: `Keep the first <strong>${data.cidr} network bits</strong> locked from the Network ID, and flip all <strong>${data.hostBits} host bits</strong> to <code>1</code>.
-          <div class="mt-2 p-2 rounded bg-body-tertiary font-monospace small">
+          <div class="mt-2 p-2 rounded concept-example-box font-monospace small">
             <div><strong>Binary Broadcast:</strong> ${data.bcastBinOctets.join(".")}</div>
             <div><strong>Decimal Broadcast:</strong> <span class="text-primary fw-bold">${data.broadcast}</span> (${bcastOctets.join(" . ")})</div>
           </div>`,

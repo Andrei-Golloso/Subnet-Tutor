@@ -65,7 +65,6 @@ const SubnetMath = (() => {
       defaultPrefix = 4;
     }
 
-    // Check RFC 1918 Private ranges
     const o1 = (ipInt >>> 24) & 255;
     const o2 = (ipInt >>> 16) & 255;
     let scope = "Public";
@@ -103,7 +102,6 @@ const SubnetMath = (() => {
       firstHostIp = intToIp(networkInt);
       lastHostIp = intToIp(networkInt);
     } else if (cidr === 31) {
-      // RFC 3021 point-to-point link
       usableHosts = 2;
       firstHostIp = intToIp(networkInt);
       lastHostIp = intToIp(broadcastInt);
@@ -139,16 +137,10 @@ const SubnetMath = (() => {
     };
   }
 
-  /**
-   * Generates all possible subnets within the parent boundary (just like Calculator.net).
-   * Uses the classful parent prefix (e.g., /24 for Class C, /16 for Class B, /8 for Class A),
-   * or the nearest enclosing 8-bit boundary if CIDR is shorter than the classful prefix.
-   */
   function getPossibleNetworks(data) {
     const ipInt = ipToInt(data.ip);
     const cidr = data.cidr;
 
-    // Determine parent prefix matching Calculator.net behavior
     let parentPrefix = data.classInfo.defaultPrefix;
     if (cidr < parentPrefix) {
       parentPrefix = Math.floor((cidr - 1) / 8) * 8;
@@ -160,7 +152,6 @@ const SubnetMath = (() => {
     const baseNetworkInt = (ipInt & parentMaskInt) >>> 0;
     const blockSize = Math.pow(2, 32 - cidr);
 
-    // Format parent label (e.g., 192.168.1.* for /24, 172.16.*.* for /16)
     const baseOctets = intToIp(baseNetworkInt).split(".");
     let parentLabel = `${baseOctets[0]}.${baseOctets[1]}.${baseOctets[2]}.*`;
     if (parentPrefix <= 8) {
@@ -173,7 +164,6 @@ const SubnetMath = (() => {
       parentLabel = `${intToIp(baseNetworkInt)}/${parentPrefix}`;
     }
 
-    // Cap rendered rows at 512 to keep the browser snappy on huge /8 -> /24 splits
     const maxRows = 512;
     const renderCount = Math.min(totalSubnets, maxRows);
     const subnets = [];

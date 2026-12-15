@@ -9,24 +9,32 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary">
-    <div class="container">
-      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
-        <i class="bi bi-diagram-3-fill text-primary"></i>
+  <!-- Sleek Segmented Navbar -->
+  <nav class="navbar navbar-expand-lg border-bottom sticky-top custom-navbar">
+    <div class="container py-1">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" id="brandHomeLink">
+        <i class="bi bi-diagram-3-fill text-primary fs-5"></i>
         <span>Subnet-Tutor</span>
-        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle fw-normal small">IPv4</span>
+        <span class="badge rounded-pill ipv4-pill fw-medium">IPv4</span>
       </a>
-      <div class="d-flex align-items-center gap-2">
-        <div class="btn-group" role="group" aria-label="Mode switcher">
-          <button type="button" class="btn btn-primary btn-sm active" id="btnModeCalc">
-            <i class="bi bi-calculator me-1"></i>Calculator & Tutor
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="nav-segmented-control" role="group" aria-label="Mode switcher">
+          <button type="button" class="nav-seg-btn active" id="btnModeCalc">
+            <i class="bi bi-calculator"></i>
+            <span>Calculator & Tutor</span>
           </button>
-          <button type="button" class="btn btn-outline-primary btn-sm" id="btnModeQuiz">
-            <i class="bi bi-patch-question me-1"></i>Practice Quiz
+          <button type="button" class="nav-seg-btn" id="btnModeQuiz">
+            <i class="bi bi-question-circle"></i>
+            <span>Practice Quiz</span>
+          </button>
+          <button type="button" class="nav-seg-btn" id="btnModeGuide">
+            <i class="bi bi-book"></i>
+            <span>Concepts & Glossary</span>
           </button>
         </div>
-        <button class="btn btn-outline-secondary btn-sm" id="btnThemeToggle" title="Toggle Dark/Light Mode">
+
+        <button class="btn theme-toggle-btn" id="btnThemeToggle" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
           <i class="bi bi-sun-fill" id="themeIcon"></i>
         </button>
       </div>
@@ -37,27 +45,42 @@
     <!-- ==================== CALCULATOR & TUTOR VIEW ==================== -->
     <section id="calculatorView">
       <!-- Input Control Card -->
-      <div class="card shadow-sm mb-4">
+      <div class="card custom-card shadow-sm mb-4">
         <div class="card-body">
           <div class="row g-3 align-items-end">
             <div class="col-md-4">
-              <label for="ipInput" class="form-label fw-semibold">IPv4 Address</label>
-              <input type="text" class="form-control font-monospace" id="ipInput" value="192.168.1.99" placeholder="e.g. 192.168.1.99" />
+              <label for="ipInput" class="form-label fw-semibold small">
+                IPv4 Address
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="ipv4" title="What is an IPv4 Address?">
+                  <i class="bi bi-question-circle"></i>
+                </button>
+              </label>
+              <input type="text" class="form-control font-monospace custom-input" id="ipInput" value="192.168.1.99" placeholder="e.g. 192.168.1.99" />
               <div class="invalid-feedback" id="ipError">Please enter a valid IPv4 address (0–255 per octet).</div>
             </div>
             <div class="col-md-2">
-              <label for="cidrSelect" class="form-label fw-semibold">CIDR Prefix</label>
-              <select class="form-select font-monospace" id="cidrSelect"></select>
+              <label for="cidrSelect" class="form-label fw-semibold small">
+                CIDR Prefix
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="cidr" title="What is CIDR Prefix?">
+                  <i class="bi bi-question-circle"></i>
+                </button>
+              </label>
+              <select class="form-select font-monospace custom-input" id="cidrSelect"></select>
             </div>
             <div class="col-md-3">
-              <label for="maskSelect" class="form-label fw-semibold">Subnet Mask</label>
-              <select class="form-select font-monospace" id="maskSelect"></select>
+              <label for="maskSelect" class="form-label fw-semibold small">
+                Subnet Mask
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="subnetMask" title="What is a Subnet Mask?">
+                  <i class="bi bi-question-circle"></i>
+                </button>
+              </label>
+              <select class="form-select font-monospace custom-input" id="maskSelect"></select>
             </div>
             <div class="col-md-3 d-flex gap-2">
-              <button class="btn btn-primary w-100" id="btnCalculate">
+              <button class="btn btn-primary w-100 fw-medium" id="btnCalculate">
                 <i class="bi bi-cpu me-1"></i>Calculate
               </button>
-              <button class="btn btn-outline-secondary" id="btnRandom" title="Load Random Example">
+              <button class="btn btn-outline-secondary custom-icon-btn" id="btnRandom" title="Load Random Example">
                 <i class="bi bi-shuffle"></i>
               </button>
             </div>
@@ -65,38 +88,68 @@
         </div>
       </div>
 
+      <!-- Interactive Term Explainer Banner (no border on close button, refined colors) -->
+      <div class="concept-callout d-none shadow-sm mb-4" id="conceptCallout" role="alert">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-lightbulb-fill fs-5 concept-callout-icon mt-1"></i>
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h6 class="fw-bold mb-0" id="conceptTitle">Term Title</h6>
+              <span class="badge rounded-pill concept-category-badge" id="conceptCategory">Concept</span>
+            </div>
+            <p class="mb-2 small concept-desc-text" id="conceptDesc">Plain English explanation.</p>
+            <div class="p-2 px-3 rounded font-monospace small concept-example-box" id="conceptExample">
+              Live example based on current IP.
+            </div>
+          </div>
+          <button type="button" class="btn-close concept-close-btn" id="btnCloseCallout" aria-label="Close"></button>
+        </div>
+      </div>
+
       <div class="row g-4">
         <!-- Left Column: Results Summary -->
         <div class="col-lg-5">
-          <div class="card shadow-sm h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
-              <span class="fw-semibold"><i class="bi bi-table me-2 text-primary"></i>Subnet Summary</span>
-              <span class="badge text-bg-secondary" id="ipClassBadge">Class C • Private</span>
+          <div class="card custom-card shadow-sm h-100">
+            <div class="card-header custom-card-header d-flex justify-content-between align-items-center gap-2">
+              <span class="fw-semibold small"><i class="bi bi-table me-2 text-primary"></i>Subnet Summary</span>
+              <button type="button" class="badge rounded-pill class-scope-badge border-0 d-inline-flex align-items-center gap-1 term-help-btn" data-term="classAndScope" id="ipClassBadge" title="Click to learn what IP Class & RFC 1918 Private mean">
+                <span>Class C • Private</span>
+                <i class="bi bi-question-circle-fill"></i>
+              </button>
             </div>
             <div class="card-body p-0">
-              <table class="table table-hover mb-0 align-middle">
+              <table class="table table-hover mb-0 align-middle custom-summary-table">
                 <tbody id="summaryTableBody"></tbody>
               </table>
+            </div>
+            <div class="card-footer custom-card-footer small py-2">
+              <i class="bi bi-info-circle me-1 text-primary"></i>Click any <i class="bi bi-question-circle text-primary"></i> icon to learn what that term means with a live example.
             </div>
           </div>
         </div>
 
         <!-- Right Column: 32-Bit Binary Visualizer -->
         <div class="col-lg-7">
-          <div class="card shadow-sm h-100">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <span class="fw-semibold"><i class="bi bi-0-square me-2 text-primary"></i>32-Bit Binary Alignment</span>
-              <div class="d-flex gap-2 small">
-                <span class="badge bit-legend-net">Network Bits</span>
-                <span class="badge bit-legend-sub">Borrowed Bits</span>
-                <span class="badge bit-legend-host">Host Bits</span>
+          <div class="card custom-card shadow-sm h-100">
+            <div class="card-header custom-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span class="fw-semibold small"><i class="bi bi-0-square me-2 text-primary"></i>32-Bit Binary Visualizer</span>
+              <div class="d-flex flex-wrap gap-2 small">
+                <button type="button" class="badge bit-legend-net term-help-btn" data-term="networkBits" title="Click to learn about Network Bits">
+                  Network Bits <i class="bi bi-question-circle ms-1"></i>
+                </button>
+                <button type="button" class="badge bit-legend-sub term-help-btn" data-term="borrowedBits" title="Click to learn about Borrowed Bits">
+                  Borrowed Bits <i class="bi bi-question-circle ms-1"></i>
+                </button>
+                <button type="button" class="badge bit-legend-host term-help-btn" data-term="hostBits" title="Click to learn about Host Bits">
+                  Host Bits <i class="bi bi-question-circle ms-1"></i>
+                </button>
               </div>
             </div>
-            <div class="card-body">
-              <div id="binaryGridContainer" class="table-responsive"></div>
-              <div class="alert alert-secondary mt-3 mb-0 py-2 px-3 small d-flex align-items-center gap-2" id="bitInspector">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div id="binaryGridContainer"></div>
+              <div class="bit-inspector-bar mt-3 mb-0 py-2 px-3 small d-flex align-items-center gap-2" id="bitInspector">
                 <i class="bi bi-cursor-fill text-primary"></i>
-                <span>Hover or click any bit above to inspect its decimal weight and bitwise <code>AND</code> operation.</span>
+                <span>Hover over any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>
               </div>
             </div>
           </div>
@@ -104,27 +157,32 @@
       </div>
 
       <!-- Step-by-Step Binary Tutor -->
-      <div class="card shadow-sm mt-4">
-        <div class="card-header">
-          <span class="fw-semibold"><i class="bi bi-mortarboard-fill me-2 text-primary"></i>Step-by-Step Binary Walkthrough</span>
+      <div class="card custom-card shadow-sm mt-4">
+        <div class="card-header custom-card-header">
+          <span class="fw-semibold small"><i class="bi bi-mortarboard-fill me-2 text-primary"></i>Step-by-Step Binary Walkthrough</span>
         </div>
         <div class="card-body">
           <div class="row g-3" id="tutorStepsContainer"></div>
         </div>
       </div>
 
-      <!-- All Possible Networks Table (like Calculator.net) -->
-      <div class="card shadow-sm mt-4" id="possibleNetworksCard">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span class="fw-semibold" id="possibleNetworksTitle">
+      <!-- All Possible Networks Table -->
+      <div class="card custom-card shadow-sm mt-4" id="possibleNetworksCard">
+        <div class="card-header custom-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="fw-semibold small" id="possibleNetworksTitle">
             <i class="bi bi-list-ul me-2 text-primary"></i>All Possible Networks
           </span>
-          <span class="badge text-bg-secondary" id="possibleNetworksMeta"></span>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm py-0 px-2 what-is-table-btn term-help-btn" data-term="possibleNetworks">
+              <i class="bi bi-question-circle me-1"></i>What is this table?
+            </button>
+            <span class="badge rounded-pill class-scope-badge" id="possibleNetworksMeta"></span>
+          </div>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive possible-networks-scroll">
-            <table class="table table-hover table-sm mb-0 align-middle font-monospace small">
-              <thead class="table-dark sticky-top">
+            <table class="table table-hover table-sm mb-0 align-middle font-monospace small custom-networks-table">
+              <thead class="sticky-top custom-table-head">
                 <tr>
                   <th class="ps-3">#</th>
                   <th>Network Address</th>
@@ -136,20 +194,23 @@
             </table>
           </div>
         </div>
+        <div class="card-footer custom-card-footer small py-2">
+          <i class="bi bi-hand-index-thumb me-1 text-primary"></i>Tip: Click any subnet row above to load it directly into the visualizer.
+        </div>
       </div>
     </section>
 
     <!-- ==================== PRACTICE QUIZ VIEW ==================== -->
     <section id="quizView" class="d-none">
-      <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <span class="fw-semibold"><i class="bi bi-patch-question-fill me-2 text-primary"></i>Subnetting Practice Lab</span>
-          <span class="badge text-bg-primary" id="quizScoreBadge">Score: 0 / 0</span>
+      <div class="card custom-card shadow-sm">
+        <div class="card-header custom-card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold small"><i class="bi bi-patch-question-fill me-2 text-primary"></i>Subnetting Practice Lab</span>
+          <span class="badge rounded-pill text-bg-primary" id="quizScoreBadge">Score: 0 / 0</span>
         </div>
         <div class="card-body">
-          <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="quiz-prompt-box d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
-              <div class="small text-uppercase fw-semibold opacity-75">Target IPv4 / CIDR</div>
+              <div class="small text-uppercase fw-semibold text-primary">Target IPv4 / CIDR</div>
               <div class="fs-4 fw-bold font-monospace" id="quizPromptIp">172.16.45.130 /26</div>
             </div>
             <button class="btn btn-outline-primary btn-sm" id="btnNewQuestion">
@@ -159,30 +220,30 @@
 
           <form id="quizForm" class="row g-3">
             <div class="col-md-6">
-              <label class="form-label fw-semibold" for="ansNetwork">Network ID</label>
-              <input type="text" class="form-control font-monospace" id="ansNetwork" placeholder="e.g. 172.16.45.128" required />
+              <label class="form-label fw-semibold small" for="ansNetwork">Network ID</label>
+              <input type="text" class="form-control font-monospace custom-input" id="ansNetwork" placeholder="e.g. 172.16.45.128" required />
               <div class="form-text" id="hintNetwork"></div>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold" for="ansBroadcast">Broadcast Address</label>
-              <input type="text" class="form-control font-monospace" id="ansBroadcast" placeholder="e.g. 172.16.45.191" required />
+              <label class="form-label fw-semibold small" for="ansBroadcast">Broadcast Address</label>
+              <input type="text" class="form-control font-monospace custom-input" id="ansBroadcast" placeholder="e.g. 172.16.45.191" required />
               <div class="form-text" id="hintBroadcast"></div>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold" for="ansFirstHost">First Usable Host</label>
-              <input type="text" class="form-control font-monospace" id="ansFirstHost" placeholder="e.g. 172.16.45.129" required />
+              <label class="form-label fw-semibold small" for="ansFirstHost">First Usable Host</label>
+              <input type="text" class="form-control font-monospace custom-input" id="ansFirstHost" placeholder="e.g. 172.16.45.129" required />
               <div class="form-text" id="hintFirstHost"></div>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold" for="ansLastHost">Last Usable Host</label>
-              <input type="text" class="form-control font-monospace" id="ansLastHost" placeholder="e.g. 172.16.45.190" required />
+              <label class="form-label fw-semibold small" for="ansLastHost">Last Usable Host</label>
+              <input type="text" class="form-control font-monospace custom-input" id="ansLastHost" placeholder="e.g. 172.16.45.190" required />
               <div class="form-text" id="hintLastHost"></div>
             </div>
             <div class="col-12 d-flex flex-wrap gap-2 mt-3">
               <button type="submit" class="btn btn-success">
                 <i class="bi bi-check2-circle me-1"></i>Check Answers
               </button>
-              <button type="button" class="btn btn-outline-info d-none" id="btnInspectInTutor">
+              <button type="button" class="btn btn-outline-primary d-none" id="btnInspectInTutor">
                 <i class="bi bi-box-arrow-up-right me-1"></i>Open in Calculator & Tutor
               </button>
             </div>
@@ -190,10 +251,27 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== CONCEPTS & GLOSSARY VIEW ==================== -->
+    <section id="guideView" class="d-none">
+      <div class="card custom-card shadow-sm mb-4">
+        <div class="card-header custom-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="fw-semibold small"><i class="bi bi-book-half me-2 text-primary"></i>Subnetting Concepts & Beginner's Glossary</span>
+          <input type="text" class="form-control form-control-sm custom-input w-auto" id="glossarySearch" placeholder="Filter terms (e.g. Wildcard, AND, RFC)..." />
+        </div>
+        <div class="card-body">
+          <p class="text-secondary small mb-4">
+            New to IPv4 subnetting? Every term shown in the <strong>Subnet Summary</strong> and <strong>32-Bit Binary Visualizer</strong> is explained below with plain-English definitions and concrete examples.
+          </p>
+          <div class="row g-3" id="glossaryCardsContainer"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="js/subnetMath.js"></script>
   <script src="js/tutorEngine.js"></script>
+  <script src="js/conceptsData.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
