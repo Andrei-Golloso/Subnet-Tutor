@@ -88,23 +88,7 @@
         </div>
       </div>
 
-      <!-- Interactive Term Explainer Banner (no border on close button, refined colors) -->
-      <div class="concept-callout d-none shadow-sm mb-4" id="conceptCallout" role="alert">
-        <div class="d-flex align-items-start gap-3">
-          <i class="bi bi-lightbulb-fill fs-5 concept-callout-icon mt-1"></i>
-          <div class="flex-grow-1">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-              <h6 class="fw-bold mb-0" id="conceptTitle">Term Title</h6>
-              <span class="badge rounded-pill concept-category-badge" id="conceptCategory">Concept</span>
-            </div>
-            <p class="mb-2 small concept-desc-text" id="conceptDesc">Plain English explanation.</p>
-            <div class="p-2 px-3 rounded font-monospace small concept-example-box" id="conceptExample">
-              Live example based on current IP.
-            </div>
-          </div>
-          <button type="button" class="btn-close concept-close-btn" id="btnCloseCallout" aria-label="Close"></button>
-        </div>
-      </div>
+
 
       <div class="row g-4">
         <!-- Left Column: Results Summary -->
@@ -269,6 +253,32 @@
     </section>
   </main>
 
+  <!-- Concept Explainer Modal Dialog -->
+  <div class="modal fade" id="conceptModal" tabindex="-1" aria-labelledby="conceptTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-modal-content shadow-lg">
+        <div class="modal-header custom-modal-header border-bottom">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <i class="bi bi-lightbulb-fill fs-5 concept-callout-icon"></i>
+            <h5 class="modal-title fw-bold mb-0 fs-6" id="conceptTitle">Term Title</h5>
+            <span class="badge rounded-pill concept-category-badge" id="conceptCategory">Concept</span>
+          </div>
+          <button type="button" class="btn-close concept-close-btn" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3 small concept-desc-text" id="conceptDesc">Plain English explanation.</p>
+          <div class="p-2 px-3 rounded font-monospace small concept-example-box" id="conceptExample">
+            Live example based on current IP.
+          </div>
+        </div>
+        <div class="modal-footer custom-modal-footer border-top py-2">
+          <button type="button" class="btn btn-sm btn-primary px-3" data-bs-dismiss="modal">Got it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/subnetMath.js"></script>
   <script src="js/tutorEngine.js"></script>
   <script src="js/conceptsData.js"></script>

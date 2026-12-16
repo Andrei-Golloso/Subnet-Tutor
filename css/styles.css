@@ -27,7 +27,6 @@
 
 body {
   background-color: var(--st-bg);
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* ==================== SLEEK SEGMENTED NAVBAR ==================== */
@@ -89,7 +88,6 @@ body {
   background-color: var(--st-nav-pill-bg);
   border: 1px solid var(--st-border);
   color: var(--st-nav-text);
-  transition: all 0.16s ease;
 }
 
 .theme-toggle-btn:hover {
@@ -157,12 +155,25 @@ body {
   color: #3b82f6;
 }
 
-/* ==================== CONCEPT EXPLAINER CALLOUT ==================== */
-.concept-callout {
+/* ==================== CONCEPT EXPLAINER MODAL ==================== */
+.custom-modal-content {
+  background-color: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+}
+
+.custom-modal-header {
   background-color: var(--st-callout-bg);
-  border: 1px solid var(--st-callout-border);
-  border-radius: 12px;
-  padding: 1rem 1.15rem;
+  border-color: var(--st-border) !important;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+
+.custom-modal-footer {
+  background-color: var(--st-surface-alt);
+  border-color: var(--st-border) !important;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
 }
 
 .concept-callout-icon {

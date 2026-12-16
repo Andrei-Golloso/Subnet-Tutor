@@ -45,10 +45,13 @@ const SubnetMath = (() => {
   }
 
   function getIpClassInfo(firstOctet, ipInt) {
-    let ipClass = "Class E (Experimental)";
-    let defaultPrefix = 8;
+    let ipClass = "Class E (Reserved)";
+    let defaultPrefix = 24;
 
-    if (firstOctet >= 1 && firstOctet <= 126) {
+    if (firstOctet === 0) {
+      ipClass = "This-Network (RFC 1122)";
+      defaultPrefix = 8;
+    } else if (firstOctet >= 1 && firstOctet <= 126) {
       ipClass = "Class A";
       defaultPrefix = 8;
     } else if (firstOctet === 127) {
@@ -62,22 +65,30 @@ const SubnetMath = (() => {
       defaultPrefix = 24;
     } else if (firstOctet >= 224 && firstOctet <= 239) {
       ipClass = "Class D (Multicast)";
-      defaultPrefix = 4;
+      defaultPrefix = 24;
     }
 
     const o1 = (ipInt >>> 24) & 255;
     const o2 = (ipInt >>> 16) & 255;
     let scope = "Public";
-    if (
+    if (o1 === 0) {
+      scope = "Reserved (Current Network)";
+    } else if (
       o1 === 10 ||
       (o1 === 172 && o2 >= 16 && o2 <= 31) ||
       (o1 === 192 && o2 === 168)
     ) {
       scope = "Private (RFC 1918)";
+    } else if (o1 === 100 && o2 >= 64 && o2 <= 127) {
+      scope = "Shared / CGNAT (RFC 6598)";
     } else if (o1 === 127) {
       scope = "Localhost";
     } else if (o1 === 169 && o2 === 254) {
       scope = "APIPA / Link-Local";
+    } else if (o1 >= 224 && o1 <= 239) {
+      scope = "Multicast (RFC 5771)";
+    } else if (o1 >= 240) {
+      scope = "Reserved / Experimental";
     }
 
     return { ipClass, defaultPrefix, scope };
@@ -165,10 +176,23 @@ const SubnetMath = (() => {
     }
 
     const maxRows = 512;
-    const renderCount = Math.min(totalSubnets, maxRows);
+    const currentIndex = Math.floor(((data.networkInt - baseNetworkInt) >>> 0) / blockSize);
+    let startIdx = 0;
+    let endIdx = totalSubnets;
+
+    if (totalSubnets > maxRows) {
+      const halfWindow = Math.floor(maxRows / 2);
+      startIdx = Math.max(0, currentIndex - halfWindow);
+      endIdx = startIdx + maxRows;
+      if (endIdx > totalSubnets) {
+        endIdx = totalSubnets;
+        startIdx = Math.max(0, endIdx - maxRows);
+      }
+    }
+
     const subnets = [];
 
-    for (let i = 0; i < renderCount; i++) {
+    for (let i = startIdx; i < endIdx; i++) {
       const netInt = (baseNetworkInt + i * blockSize) >>> 0;
       const bcastInt = (netInt + blockSize - 1) >>> 0;
 
@@ -195,6 +219,8 @@ const SubnetMath = (() => {
       parentPrefix,
       totalSubnets,
       truncated: totalSubnets > maxRows,
+      windowStart: startIdx + 1,
+      windowEnd: endIdx,
       subnets,
     };
   }

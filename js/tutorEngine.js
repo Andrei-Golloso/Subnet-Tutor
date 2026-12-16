@@ -11,6 +11,15 @@ const TutorEngine = (() => {
     const targetOctetIdx = Math.min(3, Math.floor(data.cidr / 8));
     const octetNames = ["1st", "2nd", "3rd", "4th"];
 
+    let boundarySentence = `The split happens inside the <strong>${octetNames[targetOctetIdx]} octet</strong> (IP: <code>${ipOctets[targetOctetIdx]}</code>, Mask: <code>${maskOctets[targetOctetIdx]}</code>).`;
+    if (data.cidr === 32) {
+      boundarySentence = `All <strong>32 bits</strong> belong to the single host address (no host bits remain).`;
+    } else if (data.cidr % 8 === 0) {
+      const leftOctet = octetNames[data.cidr / 8 - 1];
+      const rightOctet = octetNames[data.cidr / 8];
+      boundarySentence = `Because <strong>/${data.cidr}</strong> is a multiple of 8, the boundary falls cleanly <strong>between the ${leftOctet} and ${rightOctet} octets</strong>.`;
+    }
+
     return [
       {
         step: 1,
@@ -24,7 +33,7 @@ const TutorEngine = (() => {
       {
         step: 2,
         title: "Identify the Network vs. Host Bit Boundary",
-        body: `A <strong>/${data.cidr}</strong> prefix means the first <strong>${data.cidr} bits</strong> (marked as <code>1</code> in the subnet mask) identify the network, and the remaining <strong>${data.hostBits} bits</strong> (marked as <code>0</code>) identify individual hosts. The split happens inside the <strong>${octetNames[targetOctetIdx]} octet</strong> (IP: <code>${ipOctets[targetOctetIdx]}</code>, Mask: <code>${maskOctets[targetOctetIdx]}</code>).`,
+        body: `A <strong>/${data.cidr}</strong> prefix means the first <strong>${data.cidr} bits</strong> (marked as <code>1</code> in the subnet mask) identify the network, and the remaining <strong>${data.hostBits} bits</strong> (marked as <code>0</code>) identify individual hosts. ${boundarySentence}`,
       },
       {
         step: 3,

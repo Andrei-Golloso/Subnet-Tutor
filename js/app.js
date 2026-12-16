@@ -16,13 +16,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const possibleNetworksMeta = document.getElementById("possibleNetworksMeta");
   const possibleNetworksBody = document.getElementById("possibleNetworksBody");
 
-  // Interactive Concept Callout
-  const conceptCallout = document.getElementById("conceptCallout");
+  // Interactive Concept Modal
+  const conceptModalEl = document.getElementById("conceptModal");
+  const conceptModal = new bootstrap.Modal(conceptModalEl);
   const conceptTitle = document.getElementById("conceptTitle");
   const conceptCategory = document.getElementById("conceptCategory");
   const conceptDesc = document.getElementById("conceptDesc");
   const conceptExample = document.getElementById("conceptExample");
-  const btnCloseCallout = document.getElementById("btnCloseCallout");
 
   // Mode & Theme Controls
   const btnModeCalc = document.getElementById("btnModeCalc");
@@ -51,13 +51,14 @@ document.addEventListener("DOMContentLoaded", () => {
     currentSolution: null,
     correctCount: 0,
     attemptCount: 0,
+    scoredCurrent: false,
   };
 
   const defaultInspectorHTML = `
     <i class="bi bi-cursor-fill text-primary"></i>
     <span>Hover over any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>`;
 
-  // Show interactive term explanation banner
+  // Show interactive term explanation modal dialog
   function showConceptExplanation(termKey) {
     const concept = ConceptsData.getByKey(termKey);
     if (!concept) return;
@@ -69,8 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `<span class="text-primary fw-semibold">Live Example:</span> ${concept.liveExample(currentCalcData)}`
       : `<span class="text-primary fw-semibold">Example:</span> ${concept.staticExample}`;
 
-    conceptCallout.classList.remove("d-none");
-    conceptCallout.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    conceptModal.show();
   }
 
   function bindTermHelpButtons(root = document) {
@@ -84,10 +84,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-
-  btnCloseCallout.addEventListener("click", () => {
-    conceptCallout.classList.add("d-none");
-  });
 
   // Populate CIDR (/1 to /32) and Subnet Mask dropdowns
   function initDropdowns() {
@@ -213,6 +209,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const netBit = data.netBinOctets[octetIdx][b];
 
           html += `<span class="bit-box ${roleClass}"
+            tabindex="0"
+            role="button"
+            aria-label="Bit ${bitIndex + 1}, Octet ${octetIdx + 1}, Value ${bitVal}"
             data-bit-pos="${bitIndex + 1}"
             data-octet="${octetIdx + 1}"
             data-weight="${bitWeights[b]}"
@@ -238,6 +237,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     bindTermHelpButtons(binaryGridContainer);
 
+    let lockedBitPos = null;
+
+    const highlightColumn = (el) => {
+      binaryGridContainer
+        .querySelectorAll(".bit-box.bit-active")
+        .forEach((b) => b.classList.remove("bit-active"));
+
+      const pos = el.dataset.bitPos;
+      binaryGridContainer
+        .querySelectorAll(`.bit-box[data-bit-pos="${pos}"]`)
+        .forEach((b) => b.classList.add("bit-active"));
+
+      bitInspector.innerHTML = `
+        <i class="bi bi-info-circle-fill text-primary"></i>
+        <span>
+          <strong>Bit #${el.dataset.bitPos}</strong> (Octet ${el.dataset.octet}, Place Value <code>${el.dataset.weight}</code>) •
+          <span class="fw-semibold">${el.dataset.role}</span> •
+          Bitwise Op: <code>${el.dataset.op}</code>
+        </span>`;
+    };
+
     const clearGlow = () => {
       binaryGridContainer
         .querySelectorAll(".bit-box.bit-active")
@@ -246,26 +266,35 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     binaryGridContainer.querySelectorAll(".bit-box").forEach((el) => {
-      const inspect = () => {
-        binaryGridContainer
-          .querySelectorAll(".bit-box.bit-active")
-          .forEach((b) => b.classList.remove("bit-active"));
-
-        const pos = el.dataset.bitPos;
-        binaryGridContainer
-          .querySelectorAll(`.bit-box[data-bit-pos="${pos}"]`)
-          .forEach((b) => b.classList.add("bit-active"));
-
-        bitInspector.innerHTML = `
-          <i class="bi bi-info-circle-fill text-primary"></i>
-          <span>
-            <strong>Bit #${el.dataset.bitPos}</strong> (Octet ${el.dataset.octet}, Place Value <code>${el.dataset.weight}</code>) •
-            <span class="fw-semibold">${el.dataset.role}</span> •
-            Bitwise Op: <code>${el.dataset.op}</code>
-          </span>`;
-      };
-      el.addEventListener("mouseenter", inspect);
-      el.addEventListener("mouseleave", clearGlow);
+      el.addEventListener("mouseenter", () => highlightColumn(el));
+      el.addEventListener("mouseleave", () => {
+        if (lockedBitPos) {
+          const lockedEl = binaryGridContainer.querySelector(`.bit-box[data-bit-pos="${lockedBitPos}"]`);
+          if (lockedEl) highlightColumn(lockedEl);
+        } else {
+          clearGlow();
+        }
+      });
+      el.addEventListener("focus", () => highlightColumn(el));
+      el.addEventListener("blur", () => {
+        if (!lockedBitPos) clearGlow();
+      });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (lockedBitPos === el.dataset.bitPos) {
+          lockedBitPos = null;
+          clearGlow();
+        } else {
+          lockedBitPos = el.dataset.bitPos;
+          highlightColumn(el);
+        }
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          el.click();
+        }
+      });
     });
   }
 
@@ -290,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const info = SubnetMath.getPossibleNetworks(data);
     possibleNetworksTitle.innerHTML = `<i class="bi bi-list-ul me-2 text-primary"></i>All ${info.totalSubnets.toLocaleString()} of the Possible /${data.cidr} Networks for ${info.parentLabel}`;
     possibleNetworksMeta.textContent = info.truncated
-      ? `Showing first ${info.subnets.length} of ${info.totalSubnets.toLocaleString()}`
+      ? `Showing #${info.windowStart.toLocaleString()}–#${info.windowEnd.toLocaleString()} of ${info.totalSubnets.toLocaleString()}`
       : `${info.totalSubnets.toLocaleString()} subnet(s)`;
 
     possibleNetworksBody.innerHTML = info.subnets
@@ -328,7 +357,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (items.length === 0) {
-      glossaryCardsContainer.innerHTML = `<div class="col-12 text-center text-secondary py-4">No matching subnetting concepts found for "<strong>${filterText}</strong>".</div>`;
+      glossaryCardsContainer.innerHTML = "";
+      const emptyCol = document.createElement("div");
+      emptyCol.className = "col-12 text-center text-secondary py-4";
+      emptyCol.append("No matching subnetting concepts found for \"");
+      const strongQuery = document.createElement("strong");
+      strongQuery.textContent = filterText;
+      emptyCol.append(strongQuery, "\".");
+      glossaryCardsContainer.appendChild(emptyCol);
       return;
     }
 
@@ -457,6 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cidr = 24 + Math.floor(Math.random() * 7);
 
     quizState.currentSolution = SubnetMath.calculate(ip, cidr);
+    quizState.scoredCurrent = false;
     quizPromptIp.textContent = `${ip} /${cidr}`;
 
     ["ansNetwork", "ansBroadcast", "ansFirstHost", "ansLastHost"].forEach((id) => {
@@ -518,9 +555,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    quizState.attemptCount++;
-    if (allCorrect) quizState.correctCount++;
-    quizScoreBadge.textContent = `Score: ${quizState.correctCount} / ${quizState.attemptCount}`;
+    if (!quizState.scoredCurrent) {
+      quizState.attemptCount++;
+      if (allCorrect) quizState.correctCount++;
+      quizState.scoredCurrent = true;
+      quizScoreBadge.textContent = `Score: ${quizState.correctCount} / ${quizState.attemptCount}`;
+    }
     btnInspectInTutor.classList.remove("d-none");
   });
 
