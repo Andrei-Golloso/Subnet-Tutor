@@ -6,7 +6,7 @@ const SubnetMath = (() => {
     const parts = ipStr.trim().split(".");
     if (parts.length !== 4) return false;
     return parts.every((part) => {
-      if (!/^\d{1,3}$/.test(part)) return false;
+      if (!/^(0|[1-9]\d{0,2})$/.test(part)) return false;
       const num = Number(part);
       return num >= 0 && num <= 255;
     });
@@ -85,6 +85,12 @@ const SubnetMath = (() => {
       scope = "Localhost";
     } else if (o1 === 169 && o2 === 254) {
       scope = "APIPA / Link-Local";
+    } else if (
+      (o1 === 192 && o2 === 0 && ((ipInt >>> 8) & 255) === 2) ||
+      (o1 === 198 && o2 === 51 && ((ipInt >>> 8) & 255) === 100) ||
+      (o1 === 203 && o2 === 0 && ((ipInt >>> 8) & 255) === 113)
+    ) {
+      scope = "Documentation (RFC 5737)";
     } else if (o1 >= 224 && o1 <= 239) {
       scope = "Multicast (RFC 5771)";
     } else if (o1 >= 240) {

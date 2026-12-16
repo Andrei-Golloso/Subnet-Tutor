@@ -200,9 +200,8 @@ body {
   border: 1px solid var(--st-border);
 }
 
-/* Remove border/focus outline on the X close button */
-.concept-close-btn,
-.concept-close-btn:focus,
+/* Remove mouse click focus ring on the X close button while keeping keyboard focus-visible */
+.concept-close-btn:focus:not(:focus-visible),
 .concept-close-btn:active {
   outline: none !important;
   box-shadow: none !important;
@@ -331,7 +330,37 @@ body {
   color: #047857;
 }
 
-/* 2x2 Octet Grid so all 32 bits fit cleanly without horizontal scrolling */
+/* Responsive Binary Visualizer Rows & 2x2 Octet Grid */
+.binary-table .binary-row-cell {
+  vertical-align: middle;
+}
+
+@media (max-width: 1399.98px) {
+  .binary-table,
+  .binary-table tbody,
+  .binary-table tr,
+  .binary-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .binary-table tr {
+    margin-bottom: 0.65rem;
+  }
+
+  .binary-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .binary-table .binary-label-cell {
+    padding-bottom: 0.25rem !important;
+  }
+
+  .binary-table .binary-grid-cell {
+    padding-top: 0 !important;
+  }
+}
+
 .octet-grid-2x2 {
   display: grid;
   grid-template-columns: repeat(2, max-content);
@@ -341,6 +370,14 @@ body {
 @media (max-width: 575.98px) {
   .octet-grid-2x2 {
     grid-template-columns: max-content;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .bit-box,
+  .bit-weight-box {
+    width: 21px;
+    font-size: 0.78rem;
   }
 }
 
@@ -386,9 +423,13 @@ body {
   cursor: pointer;
 }
 
-.term-help-btn {
+.btn-link.term-help-btn {
   color: #3b82f6 !important;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.term-help-btn {
   cursor: pointer;
 }
 

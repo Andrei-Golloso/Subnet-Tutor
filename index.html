@@ -20,15 +20,15 @@
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <div class="nav-segmented-control" role="group" aria-label="Mode switcher">
-          <button type="button" class="nav-seg-btn active" id="btnModeCalc">
+          <button type="button" class="nav-seg-btn active" id="btnModeCalc" aria-pressed="true">
             <i class="bi bi-calculator"></i>
             <span>Calculator & Tutor</span>
           </button>
-          <button type="button" class="nav-seg-btn" id="btnModeQuiz">
+          <button type="button" class="nav-seg-btn" id="btnModeQuiz" aria-pressed="false">
             <i class="bi bi-question-circle"></i>
             <span>Practice Quiz</span>
           </button>
-          <button type="button" class="nav-seg-btn" id="btnModeGuide">
+          <button type="button" class="nav-seg-btn" id="btnModeGuide" aria-pressed="false">
             <i class="bi bi-book"></i>
             <span>Concepts & Glossary</span>
           </button>
@@ -55,8 +55,8 @@
                   <i class="bi bi-question-circle"></i>
                 </button>
               </label>
-              <input type="text" class="form-control font-monospace custom-input" id="ipInput" value="192.168.1.99" placeholder="e.g. 192.168.1.99" />
-              <div class="invalid-feedback" id="ipError">Please enter a valid IPv4 address (0–255 per octet).</div>
+              <input type="text" class="form-control font-monospace custom-input" id="ipInput" value="192.168.1.99" placeholder="e.g. 192.168.1.99 or 192.168.1.99/28" />
+              <div class="invalid-feedback" id="ipError">Please enter a valid IPv4 address (0–255 per octet, no leading zeros; optional /1–/32).</div>
             </div>
             <div class="col-md-2">
               <label for="cidrSelect" class="form-label fw-semibold small">
@@ -133,7 +133,7 @@
               <div id="binaryGridContainer"></div>
               <div class="bit-inspector-bar mt-3 mb-0 py-2 px-3 small d-flex align-items-center gap-2" id="bitInspector">
                 <i class="bi bi-cursor-fill text-primary"></i>
-                <span>Hover over any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>
+                <span>Hover or tap any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>
               </div>
             </div>
           </div>
@@ -189,7 +189,7 @@
       <div class="card custom-card shadow-sm">
         <div class="card-header custom-card-header d-flex justify-content-between align-items-center">
           <span class="fw-semibold small"><i class="bi bi-patch-question-fill me-2 text-primary"></i>Subnetting Practice Lab</span>
-          <span class="badge rounded-pill text-bg-primary" id="quizScoreBadge">Score: 0 / 0</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap"><span class="small text-secondary">First attempt counts toward score</span><span class="badge rounded-pill text-bg-primary" id="quizScoreBadge">Score: 0 / 0</span></div>
         </div>
         <div class="card-body">
           <div class="quiz-prompt-box d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">

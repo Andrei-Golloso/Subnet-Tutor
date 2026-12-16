@@ -46,8 +46,16 @@ const TutorEngine = (() => {
       },
       {
         step: 4,
-        title: "Find the Broadcast Address (Set All Host Bits to 1)",
-        body: `Keep the first <strong>${data.cidr} network bits</strong> locked from the Network ID, and flip all <strong>${data.hostBits} host bits</strong> to <code>1</code>.
+        title:
+          data.cidr === 31
+            ? "Find the Second Point-to-Point Endpoint (/31)"
+            : "Find the Broadcast Address (Set All Host Bits to 1)",
+        body:
+          data.cidr === 32
+            ? `Because <strong>/32</strong> has <code>0</code> host bits, the single host address <code>${data.broadcast}</code> is identical to the Network ID.`
+            : data.cidr === 31
+            ? `Under <strong>RFC 3021 (/31)</strong>, there is no traditional broadcast address—flipping the single host bit to <code>1</code> gives the second usable point-to-point endpoint: <code>${data.broadcast}</code>.`
+            : `Keep the first <strong>${data.cidr} network bits</strong> locked from the Network ID, and flip all <strong>${data.hostBits} host bits</strong> to <code>1</code>.
           <div class="mt-2 p-2 rounded concept-example-box font-monospace small">
             <div><strong>Binary Broadcast:</strong> ${data.bcastBinOctets.join(".")}</div>
             <div><strong>Decimal Broadcast:</strong> <span class="text-primary fw-bold">${data.broadcast}</span> (${bcastOctets.join(" . ")})</div>

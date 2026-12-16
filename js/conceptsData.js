@@ -85,11 +85,11 @@ const ConceptsData = (() => {
       title: "Usable / Total Hosts",
       category: "Subnet Summary",
       shortDesc:
-        "Total IPs in a subnet is 2^h (where h is the number of host bits). Usable hosts is 2^h − 2 because two addresses are always reserved: the Network ID and the Broadcast Address.",
+        "Total IPs in a subnet is 2^h (where h is the number of host bits). For standard subnets (/30 and wider), usable hosts is 2^h − 2 (reserving Network ID and Broadcast). Special exceptions: /31 has 2 usable point-to-point endpoints (RFC 3021) and /32 has 1 host route.",
       staticExample:
         "With 4 host bits (/28): Total = 2⁴ = 16 IPs. Usable = 16 − 2 = 14 devices.",
       liveExample: (d) =>
-        `With <strong>${d.hostBits} host bits</strong>: Total = <code>2^${d.hostBits} = ${d.totalAddresses.toLocaleString()}</code>, Usable = <strong>${d.usableHosts.toLocaleString()}</strong>.`,
+        `With <strong>${d.hostBits} host bit(s)</strong>: Total = <code>2^${d.hostBits} = ${d.totalAddresses.toLocaleString()}</code>, Usable = <strong>${d.usableHosts.toLocaleString()}</strong>.`,
     },
     {
       key: "networkHostBits",
@@ -144,7 +144,9 @@ const ConceptsData = (() => {
       staticExample:
         "In a Class C address like 192.168.1.99, the first 24 bits (192.168.1) are the default Network Bits.",
       liveExample: (d) =>
-        `Default Class prefix: first <strong>${Math.min(d.cidr, d.classInfo.defaultPrefix)} bits</strong>.`,
+        d.cidr < d.classInfo.defaultPrefix
+          ? `${d.classInfo.ipClass} default is /${d.classInfo.defaultPrefix}, currently supernetted to <strong>/${d.cidr}</strong>.`
+          : `${d.classInfo.ipClass} default prefix: first <strong>${d.classInfo.defaultPrefix} bits</strong>.`,
     },
     {
       key: "borrowedBits",

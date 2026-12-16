@@ -18,11 +18,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Interactive Concept Modal
   const conceptModalEl = document.getElementById("conceptModal");
-  const conceptModal = new bootstrap.Modal(conceptModalEl);
+  const conceptModal = window.bootstrap ? new bootstrap.Modal(conceptModalEl) : null;
   const conceptTitle = document.getElementById("conceptTitle");
   const conceptCategory = document.getElementById("conceptCategory");
   const conceptDesc = document.getElementById("conceptDesc");
   const conceptExample = document.getElementById("conceptExample");
+  let lastModalTrigger = null;
+
+  if (conceptModalEl) {
+    conceptModalEl.addEventListener("hidden.bs.modal", () => {
+      if (lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+        lastModalTrigger.focus();
+      }
+    });
+  }
 
   // Mode & Theme Controls
   const btnModeCalc = document.getElementById("btnModeCalc");
@@ -56,13 +65,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const defaultInspectorHTML = `
     <i class="bi bi-cursor-fill text-primary"></i>
-    <span>Hover over any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>`;
+    <span>Hover or tap any bit above to highlight its vertical bitwise <code>AND</code> column and inspect its place value.</span>`;
 
   // Show interactive term explanation modal dialog
-  function showConceptExplanation(termKey) {
+  function showConceptExplanation(termKey, triggerEl = null) {
     const concept = ConceptsData.getByKey(termKey);
-    if (!concept) return;
+    if (!concept || !conceptModal) return;
 
+    lastModalTrigger = triggerEl;
     conceptTitle.textContent = concept.title;
     conceptCategory.textContent = concept.category;
     conceptDesc.textContent = concept.shortDesc;
@@ -80,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        showConceptExplanation(btn.dataset.term);
+        showConceptExplanation(btn.dataset.term, btn);
       });
     });
   }
@@ -110,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const rows = [
       ["Network Address", `${data.network}/${data.cidr}`, "networkAddress"],
       ["Usable Host Range", `${data.firstHost} — ${data.lastHost}`, "usableRange"],
-      ["Broadcast Address", data.broadcast, "broadcastAddress"],
+      [data.cidr === 31 ? "Second Endpoint (/31)" : "Broadcast Address", data.broadcast, "broadcastAddress"],
       ["Subnet Mask", data.mask, "subnetMask"],
       ["Wildcard Mask", data.wildcard, "wildcardMask"],
       [
@@ -148,10 +158,17 @@ document.addEventListener("DOMContentLoaded", () => {
     bindTermHelpButtons(summaryTableBody);
 
     document.querySelectorAll(".copy-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText(btn.dataset.copy);
+      btn.addEventListener("click", async () => {
         const icon = btn.querySelector("i");
-        icon.className = "bi bi-check2 text-success";
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            throw new Error("Clipboard API unavailable");
+          }
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          icon.className = "bi bi-check2 text-success";
+        } catch {
+          icon.className = "bi bi-exclamation-circle text-danger";
+        }
         setTimeout(() => (icon.className = "bi bi-clipboard"), 1200);
       });
     });
@@ -161,12 +178,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const bitWeights = [128, 64, 32, 16, 8, 4, 2, 1];
 
     function buildWeightHeaderRow() {
-      let html = `<tr><td class="fw-semibold small text-secondary text-nowrap pe-2">
+      let html = `<tr><td class="fw-semibold small text-secondary text-nowrap pe-2 binary-label-cell">
         Place Value
         <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="placeValue" title="Explain Place Values">
           <i class="bi bi-question-circle"></i>
         </button>
-      </td><td><div class="octet-grid-2x2">`;
+      </td><td class="binary-grid-cell"><div class="octet-grid-2x2">`;
       for (let col = 0; col < 2; col++) {
         html += `<div class="octet-weight-group">`;
         for (let b = 0; b < 8; b++) {
@@ -179,12 +196,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function buildRow(label, octets, termKey) {
-      let html = `<tr><td class="fw-semibold small text-nowrap pe-2">
+      let html = `<tr><td class="fw-semibold small text-nowrap pe-2 binary-label-cell">
         ${label}
         <button type="button" class="btn btn-link btn-sm p-0 ms-1 term-help-btn" data-term="${termKey}" title="Explain ${label}">
           <i class="bi bi-question-circle"></i>
         </button>
-      </td><td><div class="octet-grid-2x2">`;
+      </td><td class="binary-grid-cell"><div class="octet-grid-2x2">`;
 
       octets.forEach((octetStr, octetIdx) => {
         html += `<div class="octet-group">`;
@@ -211,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
           html += `<span class="bit-box ${roleClass}"
             tabindex="0"
             role="button"
-            aria-label="Bit ${bitIndex + 1}, Octet ${octetIdx + 1}, Value ${bitVal}"
+            aria-label="${label}, Bit ${bitIndex + 1}, Octet ${octetIdx + 1}, Value ${bitVal}"
             data-bit-pos="${bitIndex + 1}"
             data-octet="${octetIdx + 1}"
             data-weight="${bitWeights[b]}"
@@ -226,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     binaryGridContainer.innerHTML = `
-      <table class="table table-borderless align-middle mb-0">
+      <table class="table table-borderless align-middle mb-0 binary-table">
         <tbody>
           ${buildWeightHeaderRow()}
           ${buildRow("IPv4 Address", data.ipBinOctets, "ipv4")}
@@ -325,7 +342,12 @@ document.addEventListener("DOMContentLoaded", () => {
     possibleNetworksBody.innerHTML = info.subnets
       .map(
         (row) => `
-        <tr class="network-row-clickable ${row.isCurrent ? "table-primary fw-bold" : ""}" data-network="${row.network}" title="Click to load ${row.network}/${data.cidr}">
+        <tr class="network-row-clickable ${row.isCurrent ? "table-primary fw-bold" : ""}"
+            tabindex="0"
+            role="button"
+            aria-label="Load subnet ${row.network}/${data.cidr}"
+            data-network="${row.network}"
+            title="Click or press Enter to load ${row.network}/${data.cidr}">
           <td class="ps-3 text-secondary">${row.index}</td>
           <td>
             ${row.network}
@@ -338,12 +360,29 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     possibleNetworksBody.querySelectorAll(".network-row-clickable").forEach((tr) => {
-      tr.addEventListener("click", () => {
+      const loadRow = () => {
         ipInput.value = tr.dataset.network;
         runCalculation();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      tr.addEventListener("click", loadRow);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          loadRow();
+        }
       });
     });
+
+    // Center the active Current row inside the scroll container without moving the outer window
+    const scrollContainer = possibleNetworksBody.closest(".possible-networks-scroll");
+    const activeRow = possibleNetworksBody.querySelector("tr.table-primary");
+    if (scrollContainer && activeRow) {
+      scrollContainer.scrollTop = Math.max(
+        0,
+        activeRow.offsetTop - scrollContainer.clientHeight / 2 + activeRow.offsetHeight / 2
+      );
+    }
   }
 
   function renderGlossary(filterText = "") {
@@ -392,7 +431,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function runCalculation() {
-    const ipVal = ipInput.value.trim();
+    let ipVal = ipInput.value.trim();
+    if (ipVal.includes("/")) {
+      const [rawIp, rawPrefix] = ipVal.split("/");
+      const parsedCidr = Number(rawPrefix);
+      if (
+        SubnetMath.isValidIp(rawIp) &&
+        /^(0|[1-9]\d?)$/.test(rawPrefix) &&
+        parsedCidr >= 1 &&
+        parsedCidr <= 32
+      ) {
+        ipVal = rawIp.trim();
+        ipInput.value = ipVal;
+        cidrSelect.value = String(parsedCidr);
+        maskSelect.value = String(parsedCidr);
+      }
+    }
+
     if (!SubnetMath.isValidIp(ipVal)) {
       ipInput.classList.add("is-invalid");
       return;
@@ -446,20 +501,38 @@ document.addEventListener("DOMContentLoaded", () => {
     renderGlossary(glossarySearch.value);
   });
 
-  // Theme Toggle
+  // Theme Toggle with localStorage persistence
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-bs-theme", theme);
+    themeIcon.className = theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+  }
+
+  try {
+    const savedTheme = localStorage.getItem("subnetTutorTheme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      applyTheme(savedTheme);
+    }
+  } catch {}
+
   btnThemeToggle.addEventListener("click", () => {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-bs-theme") === "dark";
-    html.setAttribute("data-bs-theme", isDark ? "light" : "dark");
-    themeIcon.className = isDark ? "bi bi-moon-stars-fill" : "bi bi-sun-fill";
+    const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+    const nextTheme = isDark ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem("subnetTutorTheme", nextTheme);
+    } catch {}
   });
 
   // Mode Switching
   function setActiveTab(activeBtn, activeSection) {
-    [btnModeCalc, btnModeQuiz, btnModeGuide].forEach((btn) => btn.classList.remove("active"));
+    [btnModeCalc, btnModeQuiz, btnModeGuide].forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
     [calculatorView, quizView, guideView].forEach((sec) => sec.classList.add("d-none"));
 
     activeBtn.classList.add("active");
+    activeBtn.setAttribute("aria-pressed", "true");
     activeSection.classList.remove("d-none");
   }
 
@@ -488,17 +561,29 @@ document.addEventListener("DOMContentLoaded", () => {
       [10, Math.floor(Math.random() * 255), Math.floor(Math.random() * 255)],
     ];
     const base = prefixes[Math.floor(Math.random() * prefixes.length)];
-    const lastOctet = 1 + Math.floor(Math.random() * 253);
-    const ip = `${base[0]}.${base[1]}.${base[2]}.${lastOctet}`;
     const cidr = 24 + Math.floor(Math.random() * 7);
+    const blockSize = Math.pow(2, 32 - cidr);
+    const subnetOffset = Math.floor(Math.random() * (256 / blockSize)) * blockSize;
+    const hostOffset = 1 + Math.floor(Math.random() * (blockSize - 2));
+    const lastOctet = subnetOffset + hostOffset;
+    const ip = `${base[0]}.${base[1]}.${base[2]}.${lastOctet}`;
 
     quizState.currentSolution = SubnetMath.calculate(ip, cidr);
     quizState.scoredCurrent = false;
     quizPromptIp.textContent = `${ip} /${cidr}`;
 
+    const netPrefix = `${base[0]}.${base[1]}.${base[2]}`;
+    const placeholderMap = {
+      ansNetwork: `e.g. ${netPrefix}.0`,
+      ansBroadcast: `e.g. ${netPrefix}.255`,
+      ansFirstHost: `e.g. ${netPrefix}.1`,
+      ansLastHost: `e.g. ${netPrefix}.254`,
+    };
+
     ["ansNetwork", "ansBroadcast", "ansFirstHost", "ansLastHost"].forEach((id) => {
       const el = document.getElementById(id);
       el.value = "";
+      el.placeholder = placeholderMap[id];
       el.classList.remove("is-valid", "is-invalid");
     });
     ["hintNetwork", "hintBroadcast", "hintFirstHost", "hintLastHost"].forEach((id) => {
