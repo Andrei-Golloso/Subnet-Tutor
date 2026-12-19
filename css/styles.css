@@ -4,7 +4,7 @@
   --st-surface: #0f172a;
   --st-surface-alt: #162033;
   --st-border: #1e293b;
-  --st-text-muted: #94a3b8;
+  --st-text-muted: #cbd5e1;
   --st-nav-pill-bg: #1e293b;
   --st-nav-text: #cbd5e1;
   --st-callout-bg: rgba(14, 165, 233, 0.1);
@@ -17,9 +17,9 @@
   --st-surface: #ffffff;
   --st-surface-alt: #f8fafc;
   --st-border: #e2e8f0;
-  --st-text-muted: #64748b;
+  --st-text-muted: #334155;
   --st-nav-pill-bg: #e2e8f0;
-  --st-nav-text: #475569;
+  --st-nav-text: #334155;
   --st-callout-bg: #f0f9ff;
   --st-callout-border: #bae6fd;
   --st-callout-example-bg: #ffffff;
@@ -36,10 +36,14 @@ body {
 }
 
 .ipv4-pill {
-  background-color: rgba(59, 130, 246, 0.14);
-  color: #3b82f6;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background-color: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
   font-size: 0.72rem;
+}
+
+[data-bs-theme="light"] .ipv4-pill {
+  color: #1d4ed8;
 }
 
 .nav-segmented-control {
@@ -141,18 +145,35 @@ body {
   border: 1px solid var(--st-border) !important;
   font-weight: 500;
   padding: 0.35em 0.7em;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.special-scope-banner {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-color: var(--st-border) !important;
+  color: #fbbf24;
+}
+
+[data-bs-theme="light"] .special-scope-banner {
+  background-color: #fffbeb;
+  color: #92400e;
 }
 
 .what-is-table-btn {
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #3b82f6;
-  background-color: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+  background-color: rgba(59, 130, 246, 0.1);
   font-size: 0.76rem;
 }
 
+[data-bs-theme="light"] .what-is-table-btn {
+  color: #1d4ed8;
+}
+
 .what-is-table-btn:hover {
-  background-color: rgba(59, 130, 246, 0.16);
-  color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.18);
 }
 
 /* ==================== CONCEPT EXPLAINER MODAL ==================== */
@@ -182,7 +203,7 @@ body {
 
 .concept-category-badge {
   background-color: rgba(14, 165, 233, 0.18);
-  color: #0284c7;
+  color: #075985;
   border: 1px solid rgba(14, 165, 233, 0.35);
 }
 
@@ -192,7 +213,7 @@ body {
 
 .concept-desc-text {
   color: var(--bs-body-color);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .concept-example-box {
@@ -200,7 +221,6 @@ body {
   border: 1px solid var(--st-border);
 }
 
-/* Remove mouse click focus ring on the X close button while keeping keyboard focus-visible */
 .concept-close-btn:focus:not(:focus-visible),
 .concept-close-btn:active {
   outline: none !important;
@@ -234,6 +254,18 @@ body {
 }
 
 /* ==================== 32-BIT BINARY VISUALIZER ==================== */
+.legend-swatch-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
 .bit-box {
   position: relative;
   display: inline-flex;
@@ -265,19 +297,24 @@ body {
   user-select: none;
 }
 
-/* Glowing ring ONLY while hovered */
 .bit-box:hover,
 .bit-box.bit-active {
   transform: scale(1.12);
   z-index: 3;
 }
 
-/* Network Bits (Default Classful Prefix) */
+/* Prefix-to-host vertical boundary marker (non-color structural cue) */
+.bit-box.bit-boundary-end {
+  border-right-width: 3px !important;
+  margin-right: 3px;
+}
+
+/* Network Bits (Solid border + Blue) */
 .bit-net,
 .bit-legend-net {
   background-color: rgba(59, 130, 246, 0.18);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.42);
+  color: #93c5fd;
+  border: 1.5px solid rgba(59, 130, 246, 0.65);
 }
 
 .bit-net:hover,
@@ -286,12 +323,12 @@ body {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.8), 0 0 14px rgba(59, 130, 246, 0.75);
 }
 
-/* Borrowed / Subnet Bits */
+/* Borrowed / Subnet Bits (Dashed border + Purple) */
 .bit-sub,
 .bit-legend-sub {
-  background-color: rgba(168, 85, 247, 0.2);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.45);
+  background-color: rgba(168, 85, 247, 0.22);
+  color: #d8b4fe;
+  border: 1.5px dashed rgba(192, 132, 252, 0.85);
 }
 
 .bit-sub:hover,
@@ -300,12 +337,12 @@ body {
   box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.8), 0 0 14px rgba(168, 85, 247, 0.75);
 }
 
-/* Host Bits */
+/* Host Bits (Dotted border + Emerald) */
 .bit-host,
 .bit-legend-host {
-  background-color: rgba(16, 185, 129, 0.18);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.42);
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1.5px dotted rgba(52, 211, 153, 0.75);
 }
 
 .bit-host:hover,
@@ -314,25 +351,23 @@ body {
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.8), 0 0 14px rgba(16, 185, 129, 0.75);
 }
 
-/* Light mode adjustments for contrast */
+/* Light mode high-contrast adjustments */
 [data-bs-theme="light"] .bit-net,
 [data-bs-theme="light"] .bit-legend-net {
-  color: #1d4ed8;
+  color: #1e3a8a;
+  border-color: #2563eb;
 }
 
 [data-bs-theme="light"] .bit-sub,
 [data-bs-theme="light"] .bit-legend-sub {
-  color: #6b21a8;
+  color: #581c87;
+  border-color: #7e22ce;
 }
 
 [data-bs-theme="light"] .bit-host,
 [data-bs-theme="light"] .bit-legend-host {
-  color: #047857;
-}
-
-/* Responsive Binary Visualizer Rows & 2x2 Octet Grid */
-.binary-table .binary-row-cell {
-  vertical-align: middle;
+  color: #064e3b;
+  border-color: #059669;
 }
 
 @media (max-width: 1399.98px) {
@@ -371,14 +406,48 @@ body {
   .octet-grid-2x2 {
     grid-template-columns: max-content;
   }
+
+  .octet-weight-group:nth-child(2) {
+    display: none;
+  }
 }
 
 @media (max-width: 399.98px) {
+  .nav-segmented-control {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .nav-seg-btn {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+
   .bit-box,
   .bit-weight-box {
     width: 21px;
     font-size: 0.78rem;
   }
+}
+
+body,
+.custom-navbar,
+.custom-card,
+.custom-card-header,
+.custom-card-footer,
+.custom-input,
+.custom-icon-btn,
+.nav-segmented-control,
+.theme-toggle-btn,
+.class-scope-badge,
+.special-scope-banner,
+.bit-inspector-bar,
+.step-card,
+.glossary-card,
+.custom-summary-table td,
+.custom-table-head th,
+.custom-networks-table td {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease;
 }
 
 .octet-group {
@@ -424,9 +493,13 @@ body {
 }
 
 .btn-link.term-help-btn {
-  color: #3b82f6 !important;
+  color: #93c5fd !important;
   text-decoration: none;
   cursor: pointer;
+}
+
+[data-bs-theme="light"] .btn-link.term-help-btn {
+  color: #1d4ed8 !important;
 }
 
 .term-help-btn {
@@ -434,5 +507,16 @@ body {
 }
 
 .term-help-btn:hover {
-  opacity: 0.8;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
