@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizView = document.getElementById("quizView");
   const guideView = document.getElementById("guideView");
   const btnThemeToggle = document.getElementById("btnThemeToggle");
+  const btnBackToTop = document.getElementById("btnBackToTop");
   const themeIcon = document.getElementById("themeIcon");
 
   // Glossary Elements
@@ -825,13 +826,21 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch {}
 
   btnThemeToggle.addEventListener("click", () => {
-    const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
+    const isDark = root.getAttribute("data-bs-theme") === "dark";
     const nextTheme = isDark ? "light" : "dark";
     applyTheme(nextTheme);
+    void root.offsetHeight;
+    requestAnimationFrame(() => root.classList.remove("theme-switching"));
     try {
       localStorage.setItem("subnetTutorTheme", nextTheme);
     } catch {}
   });
+
+  if (btnBackToTop) {
+    btnBackToTop.addEventListener("click", () => scrollWindowToTop());
+  }
 
   // Mode Switching
   function setActiveTab(activeBtn, activeSection) {
