@@ -40,6 +40,7 @@ code {
 .custom-navbar {
   background-color: var(--st-surface);
   border-color: var(--st-border) !important;
+  z-index: 1030;
 }
 
 .brand-cidr-badge {
@@ -270,6 +271,10 @@ code {
   border-color: var(--st-border);
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
+}
+
+.custom-table-head {
+  z-index: 1;
 }
 
 .custom-table-head th {
